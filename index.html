@@ -274,7 +274,7 @@
   </div>
 
   <script>
-    // Dữ liệu 16 nguyên tố dinh dưỡng Tây Nguyên (khớp đúng đường dẫn file trên GitHub của bạn)
+    // Dữ liệu 16 nguyên tố dinh dưỡng Tây Nguyên
     const TAY_NGUYEN = {
       1:  { group: "Phi khoáng", img: "02_H.png", crops: "Tất cả cây trồng Tây Nguyên", role: "Thành phần cốt lõi của nước và hợp chất hữu cơ; duy trì sức trương tế bào.", deficiency: "Biểu hiện qua thiếu nước mùa khô: lá héo rũ, rụng hoa và trái non.", tip: "Tưới tiết kiệm và tủ gốc bằng vỏ cà phê, rơm rạ mùa khô (tháng 1–4)." },
       5:  { group: "Vi lượng", img: "12_B.png", crops: "Cà phê, Sầu riêng, Mắc ca, Hồ tiêu", role: "Tăng sức sống hạt phấn, tăng tỷ lệ đậu trái, chống rụng hoa và méo trái.", deficiency: "Hoa rụng nhiều, tỷ lệ đậu trái thấp, trái sầu riêng méo hộc.", tip: "Phun Canxi-Bo trước khi hoa nở (mắt cua/búp hoa) và sau đậu trái non." },
@@ -432,6 +432,7 @@
 
     let currentEl = null;
     let activeFilter = 'all';
+    let currentAudio = null;
 
     function getBlock(col, row, z) {
       if (row >= 9) return "Nguyên tố f";
@@ -535,19 +536,48 @@
       document.getElementById("modal-backdrop").classList.add("open");
     }
 
-    function closeModal() {
+    function stopSpeaking() {
       window.speechSynthesis.cancel();
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+      }
+    }
+
+    function closeModal() {
+      stopSpeaking();
       document.getElementById("modal-backdrop").classList.remove("open");
     }
 
     function speakCurrent() {
       if (!currentEl || !currentEl.tn) return;
-      window.speechSynthesis.cancel();
+      stopSpeaking();
       const t = currentEl.tn;
       const text = `Nguyên tố ${currentEl.name}, ký hiệu ${currentEl.sym}, số hiệu ${currentEl.z}, thuộc nhóm ${t.group}. Dùng cho ${t.crops}. Vai trò: ${t.role} Dấu hiệu thiếu hụt: ${t.deficiency} Lưu ý bón phân: ${t.tip}`;
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "vi-VN";
-      window.speechSynthesis.speak(u);
+
+      const voices = window.speechSynthesis.getVoices();
+      const viVoice = voices.find(v => v.lang.toLowerCase().includes("vi"));
+
+      if (viVoice) {
+        const u = new SpeechSynthesisUtterance(text);
+        u.voice = viVoice;
+        u.lang = "vi-VN";
+        u.rate = 1.0;
+        window.speechSynthesis.speak(u);
+      } else {
+        const sentences = text.match(/[^.!?]+[.!?]*/g) || [text];
+        let idx = 0;
+        function playNext() {
+          if (idx >= sentences.length) return;
+          const chunk = sentences[idx++].trim();
+          if (!chunk) return playNext();
+          currentAudio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&q=${encodeURIComponent(chunk)}`);
+          currentAudio.onended = playNext;
+          currentAudio.onerror = playNext;
+          currentAudio.play().catch(() => {});
+        }
+        playNext();
+      }
     }
 
     // Trợ lý AI
@@ -600,7 +630,7 @@
       box.scrollTop = box.scrollHeight;
 
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:streamGenerateContent?alt=sse&key=${key}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:streamGenerateContent?alt=sse&key=${key}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -654,6 +684,7 @@
       }
       box.scrollTop = box.scrollHeight;
     }
+
     renderTable();
   </script>
 </body>
