@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng Tuần Hoàn Số Đa Lớp • WebAR & AI Tây Nguyên</title>
+  <style>
+    :root {
+      --bg: #0f0b1e;
+      --card: #1a1333;
+      --gold: #f4c430;
+      --green: #4caf50;
+      --text: #f5f5f5;
+      --muted: #b3a9cc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 60px; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #1d1145, #122620);
+      border-bottom: 2px solid var(--gold);
+      padding: 16px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .brand h1 { font-size: 1.25rem; color: var(--gold); }
+    .brand p { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      padding: 9px 15px; border-radius: 10px; border: none; font-weight: 600;
+      font-size: 0.9rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.92; }
+    .btn-ar { background: linear-gradient(90deg, #f4c430, #ff9800); color: #1a1033; }
+    .btn-ai { background: #5e35b1; color: #fff; border: 1px solid #9575cd; }
+    .btn-filter { background: #1e3a2f; color: #81c784; border: 1px solid #4caf50; }
+    .btn-filter.active { background: #4caf50; color: #0f0b1e; }
+
+    /* Filter Bar */
+    .toolbar {
+      max-width: 1200px; margin: 18px auto 10px; padding: 0 16px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .filter-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 6px 14px; border-radius: 20px; background: var(--card); color: var(--muted);
+      border: 1px solid #35295e; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+    }
+    .chip.active { background: var(--gold); color: #1a1033; border-color: var(--gold); }
+
+    /* Grid 16 nguyên tố */
+    .grid {
+      max-width: 1200px; margin: 14px auto; padding: 0 16px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px;
+    }
+    .el-card {
+      background: var(--card); border: 1.5px solid #35295e; border-radius: 14px;
+      padding: 12px; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .el-card:hover { border-color: var(--gold); transform: translateY(-4px); box-shadow: 0 8px 20px rgba(244,196,48,0.18); }
+    .el-top { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); }
+    .el-z { font-weight: 700; color: #fff; }
+    .el-symbol { font-size: 2.3rem; font-weight: 800; text-align: center; margin: 6px 0 2px; }
+    .el-name { text-align: center; font-weight: 700; font-size: 0.95rem; color: #fff; }
+    .el-group {
+      margin-top: 8px; font-size: 0.72rem; text-align: center; padding: 3px 8px;
+      border-radius: 10px; background: rgba(255,255,255,0.08); color: var(--gold);
+    }
+
+    /* Modal chi tiết (Lớp 1 & Lớp 2) */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(5, 3, 15, 0.85);
+      display: none; justify-content: center; align-items: center; z-index: 200; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #17102e; border: 2px solid var(--gold); border-radius: 18px;
+      max-width: 880px; width: 100%; max-height: 90vh; overflow-y: auto;
+      display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; padding: 20px; position: relative;
+    }
+    @media (max-width: 720px) { .modal { grid-template-columns: 1fr; } }
+    .close-btn {
+      position: absolute; top: 12px; right: 14px; background: rgba(255,255,255,0.12);
+      color: #fff; border: none; width: 34px; height: 34px; border-radius: 50%;
+      font-size: 1.1rem; cursor: pointer;
+    }
+    .modal-img-wrap { text-align: center; }
+    .modal-img-wrap img {
+      width: 100%; max-width: 340px; border-radius: 12px; border: 2px solid rgba(244,196,48,0.5);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+    }
+    .modal-info h2 { color: var(--gold); font-size: 1.5rem; margin-bottom: 6px; }
+    .chem-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .badge { background: #2b1f52; padding: 4px 10px; border-radius: 8px; font-size: 0.82rem; color: #e0d7ff; }
+    .info-box { background: rgba(255,255,255,0.05); padding: 10px 12px; border-radius: 10px; margin-bottom: 10px; font-size: 0.9rem; line-height: 1.5; }
+    .info-box strong { color: #81c784; }
+    .info-box.warn strong { color: #ffab91; }
+    .info-box.tip strong { color: #4fc3f7; }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    /* Khung Chat AI (Lớp 4) */
+    .ai-drawer {
+      position: fixed; right: 16px; bottom: 16px; width: 370px; max-width: calc(100vw - 32px);
+      height: 520px; max-height: 80vh; background: #16102b; border: 2px solid #9575cd;
+      border-radius: 16px; display: none; flex-direction: column; z-index: 300;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.65); overflow: hidden;
+    }
+    .ai-drawer.open { display: flex; }
+    .ai-header {
+      background: #2e1d5c; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .ai-header h3 { font-size: 0.95rem; color: var(--gold); }
+    .ai-key-bar { background: #211642; padding: 8px 12px; display: flex; gap: 6px; border-bottom: 1px solid #35295e; }
+    .ai-key-bar input {
+      flex: 1; padding: 6px 8px; border-radius: 6px; border: 1px solid #4d3c82;
+      background: #0f0b1e; color: #fff; font-size: 0.78rem;
+    }
+    .ai-messages { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.88rem; }
+    .msg { padding: 9px 12px; border-radius: 12px; line-height: 1.45; max-width: 88%; white-space: pre-wrap; }
+    .msg.bot { background: #241b42; align-self: flex-start; border: 1px solid #3a2d66; }
+    .msg.user { background: #4caf50; color: #0f0b1e; font-weight: 600; align-self: flex-end; }
+    .ai-input-row { display: flex; padding: 10px; gap: 6px; background: #1d1538; border-top: 1px solid #35295e; }
+    .ai-input-row input {
+      flex: 1; padding: 9px 12px; border-radius: 10px; border: 1px solid #4d3c82;
+      background: #0f0b1e; color: #fff; font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>🌿 Bảng Tuần Hoàn Số Đa Lớp Tây Nguyên</h1>
+      <p>Hóa học GDPT 2018 • 16 Nguyên tố Dinh dưỡng Cây trồng • WebAR & AI</p>
+    </div>
+    <div class="nav-actions">
+      <a href="./art.html" class="btn btn-ar">📷 Quét thẻ WebAR</a>
+      <button class="btn btn-ai" onclick="toggleAI()">🤖 Trợ lý AI</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="filter-group">
+      <button class="chip active" onclick="filterGroup('all', this)">Tất cả (16)</button>
+      <button class="chip" onclick="filterGroup('Phi khoáng', this)">Phi khoáng (3)</button>
+      <button class="chip" onclick="filterGroup('Đa lượng', this)">Đa lượng (3)</button>
+      <button class="chip" onclick="filterGroup('Trung lượng', this)">Trung lượng (3)</button>
+      <button class="chip" onclick="filterGroup('Vi lượng', this)">Vi lượng (7)</button>
+    </div>
+  </div>
+
+  <main class="grid" id="element-grid"></main>
+
+  <!-- Modal chi tiết nguyên tố -->
+  <div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <button class="close-btn" onclick="closeModal()">✕</button>
+      <div class="modal-img-wrap">
+        <img id="m-img" src="" alt="Thẻ nguyên tố" />
+      </div>
+      <div class="modal-info">
+        <h2 id="m-title"></h2>
+        <div class="chem-badges">
+          <span class="badge" id="m-group"></span>
+          <span class="badge" id="m-mass"></span>
+          <span class="badge" id="m-shells"></span>
+        </div>
+        <div class="info-box"><strong>🌱 Cây trồng Tây Nguyên:</strong> <span id="m-crops"></span></div>
+        <div class="info-box"><strong>✨ Vai trò sinh lý:</strong> <span id="m-role"></span></div>
+        <div class="info-box warn"><strong>⚠️ Dấu hiệu thiếu hụt:</strong> <span id="m-def"></span></div>
+        <div class="info-box tip"><strong>🌾 Lưu ý bón phân (Đất bazan):</strong> <span id="m-tip"></span></div>
+        <div class="modal-actions">
+          <button class="btn btn-ar" onclick="speakCurrent()">🔊 Nghe thuyết minh</button>
+          <button class="btn btn-ai" onclick="askAIAboutCurrent()">🤖 Hỏi AI về nguyên tố này</button>
+          <a href="./art.html" class="btn btn-filter">📷 Mở Camera AR</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Khung Trợ lý AI -->
+  <div class="ai-drawer" id="ai-drawer">
+    <div class="ai-header">
+      <h3>🤖 Trợ lý AI Hóa học & Nông nghiệp</h3>
+      <button class="close-btn" style="position:static;width:28px;height:28px;font-size:0.9rem;" onclick="toggleAI()">✕</button>
+    </div>
+    <div class="ai-key-bar">
+      <input type="password" id="api-key-input" placeholder="Dán Gemini API Key miễn phí tại đây..." />
+      <button class="btn btn-ar" style="padding:5px 10px;font-size:0.78rem;" onclick="saveApiKey()">Lưu</button>
+    </div>
+    <div class="ai-messages" id="ai-messages">
+      <div class="msg bot">Xin chào! Tôi là Trợ lý AI chuyên về Hóa học THPT và dinh dưỡng cây trồng Tây Nguyên (Cà phê, Sầu riêng, Hồ tiêu, Bơ, Mắc ca). Bạn muốn hỏi gì nào?</div>
+    </div>
+    <div class="ai-input-row">
+      <input type="text" id="ai-input" placeholder="Nhập câu hỏi của bạn..." onkeydown="if(event.key==='Enter') sendAI()" />
+      <button class="btn btn-ai" style="padding:8px 14px;" onclick="sendAI()">Gửi</button>
+    </div>
+  </div>
+
+  <script>
+    // Đường dẫn ảnh khớp chính xác với vị trí hiện tại trên GitHub của bạn
+    const ELEMENTS = [
+      { z: 1, symbol: "H", name: "Hydrogen", mass: "1.008", group: "Phi khoáng", color: "#4fc3f7", shells: "1", img: "02_H.png",
+        crops: "Tất cả cây trồng Tây Nguyên", role: "Thành phần cốt lõi của nước và hợp chất hữu cơ; duy trì sức trương tế bào.",
+        deficiency: "Biểu hiện qua thiếu nước mùa khô: lá héo rũ, rụng hoa và trái non.", tip: "Tưới tiết kiệm và tủ gốc bằng vỏ cà phê, rơm rạ mùa khô (tháng 1–4)." },
+      { z: 5, symbol: "B", name: "Bo (Boron)", mass: "10.81", group: "Vi lượng", color: "#ec407a", shells: "2, 3", img: "12_B.png",
+        crops: "Cà phê, Sầu riêng, Mắc ca, Hồ tiêu", role: "Tăng sức sống hạt phấn, tăng tỷ lệ đậu trái, chống rụng hoa và méo trái.",
+        deficiency: "Hoa rụng nhiều, tỷ lệ đậu trái thấp, trái sầu riêng méo hộc.", tip: "Phun Canxi-Bo trước khi hoa nở (mắt cua/búp hoa) và sau đậu trái non." },
+      { z: 6, symbol: "C", name: "Carbon", mass: "12.011", group: "Phi khoáng", color: "#90a4ae", shells: "2, 4", img: "01_C.png",
+        crops: "Tất cả cây trồng Tây Nguyên", role: "Tạo bộ khung hợp chất hữu cơ qua quang hợp; quyết định sinh khối và năng suất.",
+        deficiency: "Cây còi cọc, quang hợp kém khi tán quá rậm hoặc đất nghèo mùn.", tip: "Tỉa cành tạo tán thông thoáng; bón phân hữu cơ hoai mục cho đất bazan." },
+      { z: 7, symbol: "N", name: "Đạm (Nitrogen)", mass: "14.007", group: "Đa lượng", color: "#66bb6a", shells: "2, 5", img: "images/04_N.png",
+        crops: "Cà phê, Sầu riêng, Bơ, Mắc ca", role: "Cấu tạo diệp lục và protein; kích thích bung cành, ra đọt non mạnh.",
+        deficiency: "Lá già vàng đồng đều từ dưới lên, cây còi cọc, ít cành dự trữ.", tip: "Chia nhỏ bón đầu và giữa mùa mưa. Ngưng đạm cao khi sầu riêng sổ nhụy." },
+      { z: 8, symbol: "O", name: "Oxygen", mass: "15.999", group: "Phi khoáng", color: "#29b6f6", shells: "2, 6", img: "images/03_O.png",
+        crops: "Sầu riêng, Hồ tiêu, Bơ (nhạy cảm úng rễ)", role: "Cần thiết cho hô hấp tế bào và hô hấp bộ rễ để hút khoáng chất.",
+        deficiency: "Đất ngập úng mùa mưa làm rễ thiếu oxy, thối đen, gây chết nhanh hồ tiêu.", tip: "Đào rãnh thoát nước mùa mưa; bổ sung phân hữu cơ, nấm Trichoderma." },
+      { z: 12, symbol: "Mg", name: "Magie", mass: "24.305", group: "Trung lượng", color: "#26a69a", shells: "2, 8, 2", img: "08_Mg.png",
+        crops: "Cà phê, Sầu riêng, Bơ, Hồ tiêu", role: "Nhân trung tâm của phân tử diệp lục; giúp lá xanh dày, tăng quang hợp.",
+        deficiency: "Lá già vàng giữa các gân lá tạo hình xương cá (gân vẫn xanh).", tip: "Bổ sung Dolomite hoặc Magie sunfat (MgSO₄) vào giữa mùa mưa." },
+      { z: 15, symbol: "P", name: "Lân (Phosphorus)", mass: "30.974", group: "Đa lượng", color: "#ffa726", shells: "2, 8, 5", img: "images/05_P.png",
+        crops: "Cà phê, Hồ tiêu, Sầu riêng, Mắc ca", role: "Phát triển bộ rễ tơ mạnh; cung cấp năng lượng ATP; phân hóa mầm hoa.",
+        deficiency: "Lá nhỏ, xanh đậm hoặc ánh tím; rễ kém phát triển, hoa ra lác đác.", tip: "Đất bazan chua cố định lân mạnh, nên bón Lân nung chảy kèm phân hữu cơ." },
+      { z: 16, symbol: "S", name: "Lưu huỳnh", mass: "32.06", group: "Trung lượng", color: "#ffee58", shells: "2, 8, 6", img: "09_S.png",
+        crops: "Cà phê, Sầu riêng, Hồ tiêu", role: "Tổng hợp axit amin và tinh dầu; quyết định hương thơm đặc trưng nông sản.",
+        deficiency: "Lá non chuyển màu vàng nhạt toàn bộ, cây chậm lớn.", tip: "Bổ sung tự nhiên khi dùng đạm SA, Kali sunfat (K₂SO₄) hoặc NPK có TE." },
+      { z: 17, symbol: "Cl", name: "Clo (Chlorine)", mass: "35.45", group: "Vi lượng", color: "#9ccc65", shells: "2, 8, 7", img: "16_Cl.png",
+        crops: "Cà phê, Hồ tiêu (Sầu riêng rất nhạy cảm Clo)", role: "Điều hòa đóng mở khí khổng, cân bằng áp suất thẩm thấu giữ nước.",
+        deficiency: "Hiếm gặp; nếu thiếu lá héo nhanh và đầu lá chuyển màu đồng.", tip: "Không dùng Kali Clorua (KCl) liều cao cho sầu riêng vì dễ sượng cơm." },
+      { z: 19, symbol: "K", name: "Kali", mass: "39.098", group: "Đa lượng", color: "#ffd54f", shells: "2, 8, 8, 1", img: "images/06_K.png",
+        crops: "Sầu riêng, Cà phê, Hồ tiêu, Bơ", role: "Vận chuyển đường về trái; giúp sầu riêng lên cơm vàng, ngọt đậm; cà phê chắc nhân.",
+        deficiency: "Mép lá già cháy vàng rồi khô nâu; trái sầu riêng nhạt, dễ sượng cơm.", tip: "Bón tăng cường giai đoạn nuôi trái. Sầu riêng ưu tiên Kali sunfat (K₂SO₄)." },
+      { z: 20, symbol: "Ca", name: "Canxi", mass: "40.078", group: "Trung lượng", color: "#e0e0e0", shells: "2, 8, 8, 2", img: "images/07_Ca.png",
+        crops: "Sầu riêng, Bơ, Cà phê, Mắc ca", role: "Làm cứng thành tế bào và vỏ trái; hạn chế nứt trái; nâng pH đất bazan.",
+        deficiency: "Đọt non xoăn, cháy mép; trái sầu riêng, bơ dễ nứt vỏ và rụng.", tip: "Bón vôi nông nghiệp hoặc Dolomite đầu mùa mưa để nâng pH lên 5.5–6.5." },
+      { z: 25, symbol: "Mn", name: "Mangan", mass: "54.938", group: "Vi lượng", color: "#ab47bc", shells: "2, 8, 13, 2", img: "11_Mn.png",
+        crops: "Cà phê, Hồ tiêu, Mắc ca", role: "Hoạt hóa enzyme quang hợp, phân giải nước và hỗ trợ tổng hợp diệp lục.",
+        deficiency: "Đốm vàng loang lổ giữa gân trên lá non, năng suất hạt giảm.", tip: "Bổ sung qua phân bón lá vi lượng tổng hợp (TE) 2–3 lần/năm." },
+      { z: 26, symbol: "Fe", name: "Sắt", mass: "55.845", group: "Vi lượng", color: "#ef5350", shells: "2, 8, 14, 2", img: "10_Fe.png",
+        crops: "Sầu riêng, Bơ, Cà phê", role: "Xúc tác quá trình tổng hợp diệp lục và tham gia chuỗi hô hấp tế bào.",
+        deficiency: "Lá non vàng trắng rõ rệt trong khi gân lá vẫn xanh đậm (vàng lá gân xanh).", tip: "Phun phân bón lá chứa Sắt dạng Chelate (Fe-EDTA) vào sáng sớm/chiều mát." },
+      { z: 29, symbol: "Cu", name: "Đồng", mass: "63.546", group: "Vi lượng", color: "#ff7043", shells: "2, 8, 18, 1", img: "14_Cu.png",
+        crops: "Hồ tiêu, Sầu riêng, Cà phê", role: "Tạo chất lignin giúp thành tế bào cứng cáp, tăng đề kháng nấm bệnh mùa mưa.",
+        deficiency: "Đọt non héo rũ, lá non xoăn, cây dễ nhiễm nấm thối rễ, xì mủ.", tip: "Thuốc gốc Đồng (Bordeaux, Đồng oxit) phun phòng nấm mùa mưa đồng thời cấp Cu." },
+      { z: 30, symbol: "Zn", name: "Kẽm", mass: "65.38", group: "Vi lượng", color: "#5c6bc0", shells: "2, 8, 18, 2", img: "13_Zn.png",
+        crops: "Cà phê, Hồ tiêu, Bơ, Sầu riêng", role: "Tổng hợp hormone Auxin, giúp phát triển chồi non và mở rộng diện tích lá.",
+        deficiency: "Lá nhỏ, hẹp, mọc thành chùm (chùn đọt), đốt cành ngắn trên cà phê.", tip: "Phun kẽm Chelate hoặc kẽm sunfat nồng độ nhẹ đầu mùa mưa khi ra cơi đọt." },
+      { z: 42, symbol: "Mo", name: "Molypden", mass: "95.95", group: "Vi lượng", color: "#78909c", shells: "2, 8, 18, 13, 1", img: "15_Mo.png",
+        crops: "Cà phê, Hồ tiêu, Cây họ đậu che phủ đất", role: "Thành phần enzyme khử Nitrat, giúp chuyển hóa đạm và cố định đạm nốt sần.",
+        deficiency: "Lá xoăn mép hình cái muỗng, vàng loang lổ giống thiếu đạm.", tip: "Giữ pH đất bazan ổn định bằng vôi và bổ sung vi lượng TE." }
+    ];
+
+    let currentEl = null;
+
+    function renderGrid(list) {
+      const grid = document.getElementById("element-grid");
+      grid.innerHTML = "";
+      list.forEach(el => {
+        const card = document.createElement("div");
+        card.className = "el-card";
+        card.onclick = () => openModal(el);
+        card.innerHTML = `
+          <div class="el-top"><span class="el-z">${el.z}</span><span>${el.mass}</span></div>
+          <div class="el-symbol" style="color:${el.color}">${el.symbol}</div>
+          <div class="el-name">${el.name}</div>
+          <div class="el-group">${el.group}</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filterGroup(group, btn) {
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderGrid(group === "all" ? ELEMENTS : ELEMENTS.filter(e => e.group === group));
+    }
+
+    function openModal(el) {
+      currentEl = el;
+      document.getElementById("m-img").src = el.img;
+      document.getElementById("m-title").textContent = `${el.z} • ${el.name} (${el.symbol})`;
+      document.getElementById("m-group").textContent = `Nhóm: ${el.group}`;
+      document.getElementById("m-mass").textContent = `M = ${el.mass}`;
+      document.getElementById("m-shells").textContent = `Lớp e: (${el.shells})`;
+      document.getElementById("m-crops").textContent = el.crops;
+      document.getElementById("m-role").textContent = el.role;
+      document.getElementById("m-def").textContent = el.deficiency;
+      document.getElementById("m-tip").textContent = el.tip;
+      document.getElementById("modal-backdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      window.speechSynthesis.cancel();
+      document.getElementById("modal-backdrop").classList.remove("open");
+    }
+
+    function speakCurrent() {
+      if (!currentEl) return;
+      window.speechSynthesis.cancel();
+      const text = `Nguyên tố ${currentEl.name}, ký hiệu ${currentEl.symbol}, số hiệu ${currentEl.z}, thuộc nhóm ${currentEl.group}. Dùng cho ${currentEl.crops}. Vai trò: ${currentEl.role} Dấu hiệu thiếu hụt: ${currentEl.deficiency} Lưu ý bón phân: ${currentEl.tip}`;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "vi-VN";
+      window.speechSynthesis.speak(u);
+    }
+
+    // Trợ lý AI (Gemini API)
+    function toggleAI() {
+      document.getElementById("ai-drawer").classList.toggle("open");
+      const saved = localStorage.getItem("gemini_api_key");
+      if (saved) document.getElementById("api-key-input").value = saved;
+    }
+
+    function saveApiKey() {
+      const key = document.getElementById("api-key-input").value.trim();
+      if (key) { localStorage.setItem("gemini_api_key", key); alert("Đã lưu API Key thành công!"); }
+    }
+
+    function askAIAboutCurrent() {
+      if (!currentEl) return;
+      closeModal();
+      const drawer = document.getElementById("ai-drawer");
+      if (!drawer.classList.contains("open")) toggleAI();
+      document.getElementById("ai-input").value = `Giải thích vai trò của nguyên tố ${currentEl.name} (${currentEl.symbol}) và cách nhận biết thiếu hụt trên cây trồng Tây Nguyên.`;
+      sendAI();
+    }
+
+    async function sendAI() {
+      const input = document.getElementById("ai-input");
+      const q = input.value.trim();
+      if (!q) return;
+      const key = localStorage.getItem("gemini_api_key") || document.getElementById("api-key-input").value.trim();
+      const box = document.getElementById("ai-messages");
+
+      box.innerHTML += `<div class="msg user">${q}</div>`;
+      input.value = "";
+      box.scrollTop = box.scrollHeight;
+
+      if (!key) {
+        box.innerHTML += `<div class="msg bot">⚠️ Bạn cần dán Gemini API Key miễn phí (lấy tại aistudio.google.com) vào ô phía trên và bấm "Lưu" để dùng Trợ lý AI.</div>`;
+        box.scrollTop = box.scrollHeight;
+        return;
+      }
+
+      const loadingId = "load-" + Date.now();
+      box.innerHTML += `<div class="msg bot" id="${loadingId}">⏳ Đang suy nghĩ...</div>`;
+      box.scrollTop = box.scrollHeight;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: "Bạn là chuyên gia Hóa học THPT (GDPT 2018) và Kỹ sư Nông nghiệp Tây Nguyên. Trả lời ngắn gọn, súc tích, dễ hiểu bằng tiếng Việt." }] },
+            contents: [{ parts: [{ text: q }] }]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Không nhận được phản hồi. Hãy kiểm tra lại API Key.";
+        document.getElementById(loadingId).textContent = reply;
+      } catch (err) {
+        document.getElementById(loadingId).textContent = "❌ Lỗi kết nối API. Vui lòng kiểm tra mạng hoặc API Key.";
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    renderGrid(ELEMENTS);
+  </script>
+</body>
+</html>
