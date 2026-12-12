@@ -595,11 +595,12 @@
       }
 
       const loadingId = "load-" + Date.now();
-      box.innerHTML += `<div class="msg bot" id="${loadingId}">⏳ Đang suy nghĩ...</div>`;
+      box.innerHTML += `<div class="msg bot" id="${loadingId}">⏳ Đang kết nối...</div>`;
+      const msgEl = document.getElementById(loadingId);
       box.scrollTop = box.scrollHeight;
 
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${key}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:streamGenerateContent?alt=sse&key=${key}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -612,15 +613,47 @@
             }
           })
         });
-        const data = await res.json();
-        const rawReply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.error?.message || "Không nhận được phản hồi. Hãy kiểm tra lại API Key.";
-        document.getElementById(loadingId).textContent = cleanChemText(rawReply);
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          msgEl.textContent = errData?.error?.message || "❌ Lỗi kết nối API. Vui lòng kiểm tra lại API Key.";
+          return;
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let fullText = "";
+        let buffer = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop();
+
+          for (const line of lines) {
+            if (line.startsWith("data: ")) {
+              const jsonStr = line.slice(6).trim();
+              if (!jsonStr || jsonStr === "[DONE]") continue;
+              try {
+                const parsed = JSON.parse(jsonStr);
+                const chunk = parsed?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+                if (chunk) {
+                  fullText += chunk;
+                  msgEl.textContent = cleanChemText(fullText);
+                  box.scrollTop = box.scrollHeight;
+                }
+              } catch (e) {}
+            }
+          }
+        }
+        if (!fullText) msgEl.textContent = "Không nhận được phản hồi. Vui lòng thử lại sau vài giây.";
       } catch (err) {
-        document.getElementById(loadingId).textContent = "❌ Lỗi kết nối API. Vui lòng kiểm tra mạng hoặc API Key.";
+        msgEl.textContent = "❌ Lỗi kết nối API. Vui lòng kiểm tra mạng hoặc API Key.";
       }
       box.scrollTop = box.scrollHeight;
     }
-
     renderTable();
   </script>
 </body>
