@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bảng Tuần Hoàn Số Đa Lớp • WebAR & AI Tây Nguyên</title>
+  <title>Bảng Tuần Hoàn Số Đa Lớp 118 Nguyên Tố • WebAR & AI Tây Nguyên</title>
   <style>
     :root {
       --bg: #0f0b1e;
@@ -20,57 +20,82 @@
     header {
       background: linear-gradient(135deg, #1d1145, #122620);
       border-bottom: 2px solid var(--gold);
-      padding: 16px 20px;
+      padding: 14px 20px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
       position: sticky; top: 0; z-index: 100;
     }
-    .brand h1 { font-size: 1.25rem; color: var(--gold); }
-    .brand p { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+    .brand h1 { font-size: 1.2rem; color: var(--gold); }
+    .brand p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
     .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .btn {
-      padding: 9px 15px; border-radius: 10px; border: none; font-weight: 600;
-      font-size: 0.9rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 10px; border: none; font-weight: 600;
+      font-size: 0.88rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
       transition: transform 0.15s, opacity 0.15s;
     }
     .btn:hover { transform: translateY(-1px); opacity: 0.92; }
     .btn-ar { background: linear-gradient(90deg, #f4c430, #ff9800); color: #1a1033; }
     .btn-ai { background: #5e35b1; color: #fff; border: 1px solid #9575cd; }
     .btn-filter { background: #1e3a2f; color: #81c784; border: 1px solid #4caf50; }
-    .btn-filter.active { background: #4caf50; color: #0f0b1e; }
 
-    /* Filter Bar */
+    /* Toolbar */
     .toolbar {
-      max-width: 1200px; margin: 18px auto 10px; padding: 0 16px;
+      max-width: 1360px; margin: 14px auto 8px; padding: 0 16px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
     .filter-group { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip {
-      padding: 6px 14px; border-radius: 20px; background: var(--card); color: var(--muted);
-      border: 1px solid #35295e; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+      padding: 6px 13px; border-radius: 20px; background: var(--card); color: var(--muted);
+      border: 1px solid #35295e; cursor: pointer; font-size: 0.82rem; font-weight: 600;
     }
     .chip.active { background: var(--gold); color: #1a1033; border-color: var(--gold); }
+    .legend { font-size: 0.8rem; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+    .legend-dot { width: 14px; height: 14px; border-radius: 4px; border: 2px solid var(--gold); background: rgba(244,196,48,0.2); display: inline-block; }
 
-    /* Grid 16 nguyên tố */
-    .grid {
-      max-width: 1200px; margin: 14px auto; padding: 0 16px;
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px;
+    /* Bảng tuần hoàn 18 cột */
+    .ptable-wrap {
+      max-width: 1360px; margin: 10px auto; padding: 0 16px 16px;
+      overflow-x: auto;
     }
-    .el-card {
-      background: var(--card); border: 1.5px solid #35295e; border-radius: 14px;
-      padding: 12px; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden;
+    .ptable {
+      display: grid;
+      grid-template-columns: repeat(18, minmax(62px, 1fr));
+      gap: 5px;
+      min-width: 1180px;
+    }
+    .el-cell {
+      background: #1b1433; border: 1px solid #35295e; border-radius: 8px;
+      padding: 5px 4px; cursor: pointer; transition: all 0.18s;
       display: flex; flex-direction: column; justify-content: space-between;
+      min-height: 70px; position: relative;
     }
-    .el-card:hover { border-color: var(--gold); transform: translateY(-4px); box-shadow: 0 8px 20px rgba(244,196,48,0.18); }
-    .el-top { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); }
-    .el-z { font-weight: 700; color: #fff; }
-    .el-symbol { font-size: 2.3rem; font-weight: 800; text-align: center; margin: 6px 0 2px; }
-    .el-name { text-align: center; font-weight: 700; font-size: 0.95rem; color: #fff; }
-    .el-group {
-      margin-top: 8px; font-size: 0.72rem; text-align: center; padding: 3px 8px;
-      border-radius: 10px; background: rgba(255,255,255,0.08); color: var(--gold);
+    .el-cell:hover { transform: scale(1.08); z-index: 10; border-color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.6); }
+    .el-cell.tay-nguyen {
+      border: 2px solid var(--gold);
+      background: linear-gradient(145deg, #2b1f4d, #193026);
+      box-shadow: 0 0 10px rgba(244, 196, 48, 0.25);
     }
+    .el-cell.tay-nguyen::after {
+      content: "🌿"; position: absolute; top: 2px; right: 3px; font-size: 0.65rem;
+    }
+    .el-cell.dimmed { opacity: 0.18; filter: grayscale(70%); }
+    .el-z { font-size: 0.68rem; color: var(--muted); font-weight: 700; }
+    .el-sym { font-size: 1.25rem; font-weight: 800; text-align: center; line-height: 1.15; }
+    .el-name { font-size: 0.62rem; text-align: center; color: #ddd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .spacer-row { grid-column: 1 / -1; height: 12px; }
 
-    /* Modal chi tiết (Lớp 1 & Lớp 2) */
+    /* Màu nhóm nguyên tố */
+    .c-alkali { color: #ff8a65; }
+    .c-alkaline { color: #ffd54f; }
+    .c-transition { color: #90caf9; }
+    .c-post { color: #80cbc4; }
+    .c-metalloid { color: #ce93d8; }
+    .c-nonmetal { color: #81c784; }
+    .c-halogen { color: #aed581; }
+    .c-noble { color: #4dd0e1; }
+    .c-lanthanide { color: #f48fb1; }
+    .c-actinide { color: #ffab91; }
+
+    /* Modal chi tiết */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(5, 3, 15, 0.85);
       display: none; justify-content: center; align-items: center; z-index: 200; padding: 16px;
@@ -81,6 +106,7 @@
       max-width: 880px; width: 100%; max-height: 90vh; overflow-y: auto;
       display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; padding: 20px; position: relative;
     }
+    .modal.chem-only { grid-template-columns: 1fr; max-width: 520px; }
     @media (max-width: 720px) { .modal { grid-template-columns: 1fr; } }
     .close-btn {
       position: absolute; top: 12px; right: 14px; background: rgba(255,255,255,0.12);
@@ -92,7 +118,7 @@
       width: 100%; max-width: 340px; border-radius: 12px; border: 2px solid rgba(244,196,48,0.5);
       box-shadow: 0 6px 18px rgba(0,0,0,0.5);
     }
-    .modal-info h2 { color: var(--gold); font-size: 1.5rem; margin-bottom: 6px; }
+    .modal-info h2 { color: var(--gold); font-size: 1.45rem; margin-bottom: 8px; }
     .chem-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .badge { background: #2b1f52; padding: 4px 10px; border-radius: 8px; font-size: 0.82rem; color: #e0d7ff; }
     .info-box { background: rgba(255,255,255,0.05); padding: 10px 12px; border-radius: 10px; margin-bottom: 10px; font-size: 0.9rem; line-height: 1.5; }
@@ -101,7 +127,7 @@
     .info-box.tip strong { color: #4fc3f7; }
     .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
-    /* Khung Chat AI (Lớp 4) */
+    /* Khung Chat AI */
     .ai-drawer {
       position: fixed; right: 16px; bottom: 16px; width: 370px; max-width: calc(100vw - 32px);
       height: 520px; max-height: 80vh; background: #16102b; border: 2px solid #9575cd;
@@ -134,8 +160,8 @@
 
   <header>
     <div class="brand">
-      <h1>🌿 Bảng Tuần Hoàn Số Đa Lớp Tây Nguyên</h1>
-      <p>Hóa học GDPT 2018 • 16 Nguyên tố Dinh dưỡng Cây trồng • WebAR & AI</p>
+      <h1>🌿 Bảng Tuần Hoàn Số Đa Lớp (118 Nguyên Tố)</h1>
+      <p>Hóa học GDPT 2018 • 16 Nguyên tố Dinh dưỡng Cây trồng Tây Nguyên • WebAR & AI</p>
     </div>
     <div class="nav-actions">
       <a href="./art.html" class="btn btn-ar">📷 Quét thẻ WebAR</a>
@@ -145,38 +171,47 @@
 
   <div class="toolbar">
     <div class="filter-group">
-      <button class="chip active" onclick="filterGroup('all', this)">Tất cả (16)</button>
-      <button class="chip" onclick="filterGroup('Phi khoáng', this)">Phi khoáng (3)</button>
-      <button class="chip" onclick="filterGroup('Đa lượng', this)">Đa lượng (3)</button>
-      <button class="chip" onclick="filterGroup('Trung lượng', this)">Trung lượng (3)</button>
-      <button class="chip" onclick="filterGroup('Vi lượng', this)">Vi lượng (7)</button>
+      <button class="chip active" onclick="setFilter('all', this)">Tất cả 118 nguyên tố</button>
+      <button class="chip" onclick="setFilter('tn', this)">🌿 16 Nguyên tố Tây Nguyên</button>
+      <button class="chip" onclick="setFilter('Phi khoáng', this)">Phi khoáng (3)</button>
+      <button class="chip" onclick="setFilter('Đa lượng', this)">Đa lượng (3)</button>
+      <button class="chip" onclick="setFilter('Trung lượng', this)">Trung lượng (3)</button>
+      <button class="chip" onclick="setFilter('Vi lượng', this)">Vi lượng (7)</button>
     </div>
+    <div class="legend"><span class="legend-dot"></span> Khung vàng 🌿: Nguyên tố dinh dưỡng Tây Nguyên (có thẻ tranh & WebAR)</div>
   </div>
 
-  <main class="grid" id="element-grid"></main>
+  <main class="ptable-wrap">
+    <div class="ptable" id="ptable"></div>
+  </main>
 
-  <!-- Modal chi tiết nguyên tố -->
+  <!-- Modal chi tiết -->
   <div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this) closeModal()">
-    <div class="modal">
+    <div class="modal" id="modal-box">
       <button class="close-btn" onclick="closeModal()">✕</button>
-      <div class="modal-img-wrap">
+      <div class="modal-img-wrap" id="m-img-wrap">
         <img id="m-img" src="" alt="Thẻ nguyên tố" />
       </div>
       <div class="modal-info">
         <h2 id="m-title"></h2>
         <div class="chem-badges">
-          <span class="badge" id="m-group"></span>
+          <span class="badge" id="m-cat"></span>
           <span class="badge" id="m-mass"></span>
-          <span class="badge" id="m-shells"></span>
+          <span class="badge" id="m-pos"></span>
         </div>
-        <div class="info-box"><strong>🌱 Cây trồng Tây Nguyên:</strong> <span id="m-crops"></span></div>
-        <div class="info-box"><strong>✨ Vai trò sinh lý:</strong> <span id="m-role"></span></div>
-        <div class="info-box warn"><strong>⚠️ Dấu hiệu thiếu hụt:</strong> <span id="m-def"></span></div>
-        <div class="info-box tip"><strong>🌾 Lưu ý bón phân (Đất bazan):</strong> <span id="m-tip"></span></div>
+        <div id="tn-details">
+          <div class="info-box"><strong>🌱 Cây trồng Tây Nguyên:</strong> <span id="m-crops"></span></div>
+          <div class="info-box"><strong>✨ Vai trò sinh lý:</strong> <span id="m-role"></span></div>
+          <div class="info-box warn"><strong>⚠️ Dấu hiệu thiếu hụt:</strong> <span id="m-def"></span></div>
+          <div class="info-box tip"><strong>🌾 Lưu ý bón phân (Đất bazan):</strong> <span id="m-tip"></span></div>
+        </div>
+        <div id="chem-note" class="info-box" style="display:none;">
+          <strong>📘 Tra cứu Hóa học GDPT 2018:</strong> Bấm nút <em>"Hỏi AI về nguyên tố này"</em> bên dưới để xem cấu hình electron, tính chất hóa học, phản ứng đặc trưng và ứng dụng thực tiễn.
+        </div>
         <div class="modal-actions">
-          <button class="btn btn-ar" onclick="speakCurrent()">🔊 Nghe thuyết minh</button>
+          <button class="btn btn-ar" id="btn-speak" onclick="speakCurrent()">🔊 Nghe thuyết minh</button>
           <button class="btn btn-ai" onclick="askAIAboutCurrent()">🤖 Hỏi AI về nguyên tố này</button>
-          <a href="./art.html" class="btn btn-filter">📷 Mở Camera AR</a>
+          <a href="./art.html" class="btn btn-filter" id="btn-modal-ar">📷 Mở Camera AR</a>
         </div>
       </div>
     </div>
@@ -193,7 +228,7 @@
       <button class="btn btn-ar" style="padding:5px 10px;font-size:0.78rem;" onclick="saveApiKey()">Lưu</button>
     </div>
     <div class="ai-messages" id="ai-messages">
-      <div class="msg bot">Xin chào! Tôi là Trợ lý AI chuyên về Hóa học THPT và dinh dưỡng cây trồng Tây Nguyên (Cà phê, Sầu riêng, Hồ tiêu, Bơ, Mắc ca). Bạn muốn hỏi gì nào?</div>
+      <div class="msg bot">Xin chào! Tôi là Trợ lý AI chuyên về Hóa học THPT (118 nguyên tố) và dinh dưỡng cây trồng Tây Nguyên. Bạn muốn hỏi gì nào?</div>
     </div>
     <div class="ai-input-row">
       <input type="text" id="ai-input" placeholder="Nhập câu hỏi của bạn..." onkeydown="if(event.key==='Enter') sendAI()" />
@@ -202,94 +237,172 @@
   </div>
 
   <script>
-    // Đường dẫn ảnh khớp chính xác với vị trí hiện tại trên GitHub của bạn
-    const ELEMENTS = [
-      { z: 1, symbol: "H", name: "Hydrogen", mass: "1.008", group: "Phi khoáng", color: "#4fc3f7", shells: "1", img: "02_H.png",
-        crops: "Tất cả cây trồng Tây Nguyên", role: "Thành phần cốt lõi của nước và hợp chất hữu cơ; duy trì sức trương tế bào.",
-        deficiency: "Biểu hiện qua thiếu nước mùa khô: lá héo rũ, rụng hoa và trái non.", tip: "Tưới tiết kiệm và tủ gốc bằng vỏ cà phê, rơm rạ mùa khô (tháng 1–4)." },
-      { z: 5, symbol: "B", name: "Bo (Boron)", mass: "10.81", group: "Vi lượng", color: "#ec407a", shells: "2, 3", img: "12_B.png",
-        crops: "Cà phê, Sầu riêng, Mắc ca, Hồ tiêu", role: "Tăng sức sống hạt phấn, tăng tỷ lệ đậu trái, chống rụng hoa và méo trái.",
-        deficiency: "Hoa rụng nhiều, tỷ lệ đậu trái thấp, trái sầu riêng méo hộc.", tip: "Phun Canxi-Bo trước khi hoa nở (mắt cua/búp hoa) và sau đậu trái non." },
-      { z: 6, symbol: "C", name: "Carbon", mass: "12.011", group: "Phi khoáng", color: "#90a4ae", shells: "2, 4", img: "01_C.png",
-        crops: "Tất cả cây trồng Tây Nguyên", role: "Tạo bộ khung hợp chất hữu cơ qua quang hợp; quyết định sinh khối và năng suất.",
-        deficiency: "Cây còi cọc, quang hợp kém khi tán quá rậm hoặc đất nghèo mùn.", tip: "Tỉa cành tạo tán thông thoáng; bón phân hữu cơ hoai mục cho đất bazan." },
-      { z: 7, symbol: "N", name: "Đạm (Nitrogen)", mass: "14.007", group: "Đa lượng", color: "#66bb6a", shells: "2, 5", img: "images/04_N.png",
-        crops: "Cà phê, Sầu riêng, Bơ, Mắc ca", role: "Cấu tạo diệp lục và protein; kích thích bung cành, ra đọt non mạnh.",
-        deficiency: "Lá già vàng đồng đều từ dưới lên, cây còi cọc, ít cành dự trữ.", tip: "Chia nhỏ bón đầu và giữa mùa mưa. Ngưng đạm cao khi sầu riêng sổ nhụy." },
-      { z: 8, symbol: "O", name: "Oxygen", mass: "15.999", group: "Phi khoáng", color: "#29b6f6", shells: "2, 6", img: "images/03_O.png",
-        crops: "Sầu riêng, Hồ tiêu, Bơ (nhạy cảm úng rễ)", role: "Cần thiết cho hô hấp tế bào và hô hấp bộ rễ để hút khoáng chất.",
-        deficiency: "Đất ngập úng mùa mưa làm rễ thiếu oxy, thối đen, gây chết nhanh hồ tiêu.", tip: "Đào rãnh thoát nước mùa mưa; bổ sung phân hữu cơ, nấm Trichoderma." },
-      { z: 12, symbol: "Mg", name: "Magie", mass: "24.305", group: "Trung lượng", color: "#26a69a", shells: "2, 8, 2", img: "08_Mg.png",
-        crops: "Cà phê, Sầu riêng, Bơ, Hồ tiêu", role: "Nhân trung tâm của phân tử diệp lục; giúp lá xanh dày, tăng quang hợp.",
-        deficiency: "Lá già vàng giữa các gân lá tạo hình xương cá (gân vẫn xanh).", tip: "Bổ sung Dolomite hoặc Magie sunfat (MgSO₄) vào giữa mùa mưa." },
-      { z: 15, symbol: "P", name: "Lân (Phosphorus)", mass: "30.974", group: "Đa lượng", color: "#ffa726", shells: "2, 8, 5", img: "images/05_P.png",
-        crops: "Cà phê, Hồ tiêu, Sầu riêng, Mắc ca", role: "Phát triển bộ rễ tơ mạnh; cung cấp năng lượng ATP; phân hóa mầm hoa.",
-        deficiency: "Lá nhỏ, xanh đậm hoặc ánh tím; rễ kém phát triển, hoa ra lác đác.", tip: "Đất bazan chua cố định lân mạnh, nên bón Lân nung chảy kèm phân hữu cơ." },
-      { z: 16, symbol: "S", name: "Lưu huỳnh", mass: "32.06", group: "Trung lượng", color: "#ffee58", shells: "2, 8, 6", img: "09_S.png",
-        crops: "Cà phê, Sầu riêng, Hồ tiêu", role: "Tổng hợp axit amin và tinh dầu; quyết định hương thơm đặc trưng nông sản.",
-        deficiency: "Lá non chuyển màu vàng nhạt toàn bộ, cây chậm lớn.", tip: "Bổ sung tự nhiên khi dùng đạm SA, Kali sunfat (K₂SO₄) hoặc NPK có TE." },
-      { z: 17, symbol: "Cl", name: "Clo (Chlorine)", mass: "35.45", group: "Vi lượng", color: "#9ccc65", shells: "2, 8, 7", img: "16_Cl.png",
-        crops: "Cà phê, Hồ tiêu (Sầu riêng rất nhạy cảm Clo)", role: "Điều hòa đóng mở khí khổng, cân bằng áp suất thẩm thấu giữ nước.",
-        deficiency: "Hiếm gặp; nếu thiếu lá héo nhanh và đầu lá chuyển màu đồng.", tip: "Không dùng Kali Clorua (KCl) liều cao cho sầu riêng vì dễ sượng cơm." },
-      { z: 19, symbol: "K", name: "Kali", mass: "39.098", group: "Đa lượng", color: "#ffd54f", shells: "2, 8, 8, 1", img: "images/06_K.png",
-        crops: "Sầu riêng, Cà phê, Hồ tiêu, Bơ", role: "Vận chuyển đường về trái; giúp sầu riêng lên cơm vàng, ngọt đậm; cà phê chắc nhân.",
-        deficiency: "Mép lá già cháy vàng rồi khô nâu; trái sầu riêng nhạt, dễ sượng cơm.", tip: "Bón tăng cường giai đoạn nuôi trái. Sầu riêng ưu tiên Kali sunfat (K₂SO₄)." },
-      { z: 20, symbol: "Ca", name: "Canxi", mass: "40.078", group: "Trung lượng", color: "#e0e0e0", shells: "2, 8, 8, 2", img: "images/07_Ca.png",
-        crops: "Sầu riêng, Bơ, Cà phê, Mắc ca", role: "Làm cứng thành tế bào và vỏ trái; hạn chế nứt trái; nâng pH đất bazan.",
-        deficiency: "Đọt non xoăn, cháy mép; trái sầu riêng, bơ dễ nứt vỏ và rụng.", tip: "Bón vôi nông nghiệp hoặc Dolomite đầu mùa mưa để nâng pH lên 5.5–6.5." },
-      { z: 25, symbol: "Mn", name: "Mangan", mass: "54.938", group: "Vi lượng", color: "#ab47bc", shells: "2, 8, 13, 2", img: "11_Mn.png",
-        crops: "Cà phê, Hồ tiêu, Mắc ca", role: "Hoạt hóa enzyme quang hợp, phân giải nước và hỗ trợ tổng hợp diệp lục.",
-        deficiency: "Đốm vàng loang lổ giữa gân trên lá non, năng suất hạt giảm.", tip: "Bổ sung qua phân bón lá vi lượng tổng hợp (TE) 2–3 lần/năm." },
-      { z: 26, symbol: "Fe", name: "Sắt", mass: "55.845", group: "Vi lượng", color: "#ef5350", shells: "2, 8, 14, 2", img: "10_Fe.png",
-        crops: "Sầu riêng, Bơ, Cà phê", role: "Xúc tác quá trình tổng hợp diệp lục và tham gia chuỗi hô hấp tế bào.",
-        deficiency: "Lá non vàng trắng rõ rệt trong khi gân lá vẫn xanh đậm (vàng lá gân xanh).", tip: "Phun phân bón lá chứa Sắt dạng Chelate (Fe-EDTA) vào sáng sớm/chiều mát." },
-      { z: 29, symbol: "Cu", name: "Đồng", mass: "63.546", group: "Vi lượng", color: "#ff7043", shells: "2, 8, 18, 1", img: "14_Cu.png",
-        crops: "Hồ tiêu, Sầu riêng, Cà phê", role: "Tạo chất lignin giúp thành tế bào cứng cáp, tăng đề kháng nấm bệnh mùa mưa.",
-        deficiency: "Đọt non héo rũ, lá non xoăn, cây dễ nhiễm nấm thối rễ, xì mủ.", tip: "Thuốc gốc Đồng (Bordeaux, Đồng oxit) phun phòng nấm mùa mưa đồng thời cấp Cu." },
-      { z: 30, symbol: "Zn", name: "Kẽm", mass: "65.38", group: "Vi lượng", color: "#5c6bc0", shells: "2, 8, 18, 2", img: "13_Zn.png",
-        crops: "Cà phê, Hồ tiêu, Bơ, Sầu riêng", role: "Tổng hợp hormone Auxin, giúp phát triển chồi non và mở rộng diện tích lá.",
-        deficiency: "Lá nhỏ, hẹp, mọc thành chùm (chùn đọt), đốt cành ngắn trên cà phê.", tip: "Phun kẽm Chelate hoặc kẽm sunfat nồng độ nhẹ đầu mùa mưa khi ra cơi đọt." },
-      { z: 42, symbol: "Mo", name: "Molypden", mass: "95.95", group: "Vi lượng", color: "#78909c", shells: "2, 8, 18, 13, 1", img: "15_Mo.png",
-        crops: "Cà phê, Hồ tiêu, Cây họ đậu che phủ đất", role: "Thành phần enzyme khử Nitrat, giúp chuyển hóa đạm và cố định đạm nốt sần.",
-        deficiency: "Lá xoăn mép hình cái muỗng, vàng loang lổ giống thiếu đạm.", tip: "Giữ pH đất bazan ổn định bằng vôi và bổ sung vi lượng TE." }
+    // Dữ liệu 16 nguyên tố dinh dưỡng Tây Nguyên (khớp đường dẫn ảnh trên GitHub của bạn)
+    const TAY_NGUYEN = {
+      1:  { group: "Phi khoáng", img: "02_H.png", crops: "Tất cả cây trồng Tây Nguyên", role: "Thành phần cốt lõi của nước và hợp chất hữu cơ; duy trì sức trương tế bào.", deficiency: "Biểu hiện qua thiếu nước mùa khô: lá héo rũ, rụng hoa và trái non.", tip: "Tưới tiết kiệm và tủ gốc bằng vỏ cà phê, rơm rạ mùa khô (tháng 1–4)." },
+      5:  { group: "Vi lượng", img: "12_B.png", crops: "Cà phê, Sầu riêng, Mắc ca, Hồ tiêu", role: "Tăng sức sống hạt phấn, tăng tỷ lệ đậu trái, chống rụng hoa và méo trái.", deficiency: "Hoa rụng nhiều, tỷ lệ đậu trái thấp, trái sầu riêng méo hộc.", tip: "Phun Canxi-Bo trước khi hoa nở (mắt cua/búp hoa) và sau đậu trái non." },
+      6:  { group: "Phi khoáng", img: "01_C.png", crops: "Tất cả cây trồng Tây Nguyên", role: "Tạo bộ khung hợp chất hữu cơ qua quang hợp; quyết định sinh khối và năng suất.", deficiency: "Cây còi cọc, quang hợp kém khi tán quá rậm hoặc đất nghèo mùn.", tip: "Tỉa cành tạo tán thông thoáng; bón phân hữu cơ hoai mục cho đất bazan." },
+      7:  { group: "Đa lượng", img: "images/04_N.png", crops: "Cà phê, Sầu riêng, Bơ, Mắc ca", role: "Cấu tạo diệp lục và protein; kích thích bung cành, ra đọt non mạnh.", deficiency: "Lá già vàng đồng đều từ dưới lên, cây còi cọc, ít cành dự trữ.", tip: "Chia nhỏ bón đầu và giữa mùa mưa. Ngưng đạm cao khi sầu riêng sổ nhụy." },
+      8:  { group: "Phi khoáng", img: "images/03_O.png", crops: "Sầu riêng, Hồ tiêu, Bơ (nhạy cảm úng rễ)", role: "Cần thiết cho hô hấp tế bào và hô hấp bộ rễ để hút khoáng chất.", deficiency: "Đất ngập úng mùa mưa làm rễ thiếu oxy, thối đen, gây chết nhanh hồ tiêu.", tip: "Đào rãnh thoát nước mùa mưa; bổ sung phân hữu cơ, nấm Trichoderma." },
+      12: { group: "Trung lượng", img: "08_Mg.png", crops: "Cà phê, Sầu riêng, Bơ, Hồ tiêu", role: "Nhân trung tâm của phân tử diệp lục; giúp lá xanh dày, tăng quang hợp.", deficiency: "Lá già vàng giữa các gân lá tạo hình xương cá (gân vẫn xanh).", tip: "Bổ sung Dolomite hoặc Magie sunfat (MgSO₄) vào giữa mùa mưa." },
+      15: { group: "Đa lượng", img: "images/05_P.png", crops: "Cà phê, Hồ tiêu, Sầu riêng, Mắc ca", role: "Phát triển bộ rễ tơ mạnh; cung cấp năng lượng ATP; phân hóa mầm hoa.", deficiency: "Lá nhỏ, xanh đậm hoặc ánh tím; rễ kém phát triển, hoa ra lác đác.", tip: "Đất bazan chua cố định lân mạnh, nên bón Lân nung chảy kèm phân hữu cơ." },
+      16: { group: "Trung lượng", img: "09_S.png", crops: "Cà phê, Sầu riêng, Hồ tiêu", role: "Tổng hợp axit amin và tinh dầu; quyết định hương thơm đặc trưng nông sản.", deficiency: "Lá non chuyển màu vàng nhạt toàn bộ, cây chậm lớn.", tip: "Bổ sung tự nhiên khi dùng đạm SA, Kali sunfat (K₂SO₄) hoặc NPK có TE." },
+      17: { group: "Vi lượng", img: "16_Cl.png", crops: "Cà phê, Hồ tiêu (Sầu riêng rất nhạy cảm Clo)", role: "Điều hòa đóng mở khí khổng, cân bằng áp suất thẩm thấu giữ nước.", deficiency: "Hiếm gặp; nếu thiếu lá héo nhanh và đầu lá chuyển màu đồng.", tip: "Không dùng Kali Clorua (KCl) liều cao cho sầu riêng vì dễ sượng cơm." },
+      19: { group: "Đa lượng", img: "images/06_K.png", crops: "Sầu riêng, Cà phê, Hồ tiêu, Bơ", role: "Vận chuyển đường về trái; giúp sầu riêng lên cơm vàng, ngọt đậm; cà phê chắc nhân.", deficiency: "Mép lá già cháy vàng rồi khô nâu; trái sầu riêng nhạt, dễ sượng cơm.", tip: "Bón tăng cường giai đoạn nuôi trái. Sầu riêng ưu tiên Kali sunfat (K₂SO₄)." },
+      20: { group: "Trung lượng", img: "images/07_Ca.png", crops: "Sầu riêng, Bơ, Cà phê, Mắc ca", role: "Làm cứng thành tế bào và vỏ trái; hạn chế nứt trái; nâng pH đất bazan.", deficiency: "Đọt non xoăn, cháy mép; trái sầu riêng, bơ dễ nứt vỏ và rụng.", tip: "Bón vôi nông nghiệp hoặc Dolomite đầu mùa mưa để nâng pH lên 5.5–6.5." },
+      25: { group: "Vi lượng", img: "11_Mn.png", crops: "Cà phê, Hồ tiêu, Mắc ca", role: "Hoạt hóa enzyme quang hợp, phân giải nước và hỗ trợ tổng hợp diệp lục.", deficiency: "Đốm vàng loang lổ giữa gân trên lá non, năng suất hạt giảm.", tip: "Bổ sung qua phân bón lá vi lượng tổng hợp (TE) 2–3 lần/năm." },
+      26: { group: "Vi lượng", img: "10_Fe.png", crops: "Sầu riêng, Bơ, Cà phê", role: "Xúc tác quá trình tổng hợp diệp lục và tham gia chuỗi hô hấp tế bào.", deficiency: "Lá non vàng trắng rõ rệt trong khi gân lá vẫn xanh đậm (vàng lá gân xanh).", tip: "Phun phân bón lá chứa Sắt dạng Chelate (Fe-EDTA) vào sáng sớm/chiều mát." },
+      29: { group: "Vi lượng", img: "14_Cu.png", crops: "Hồ tiêu, Sầu riêng, Cà phê", role: "Tạo chất lignin giúp thành tế bào cứng cáp, tăng đề kháng nấm bệnh mùa mưa.", deficiency: "Đọt non héo rũ, lá non xoăn, cây dễ nhiễm nấm thối rễ, xì mủ.", tip: "Thuốc gốc Đồng (Bordeaux, Đồng oxit) phun phòng nấm mùa mưa đồng thời cấp Cu." },
+      30: { group: "Vi lượng", img: "13_Zn.png", crops: "Cà phê, Hồ tiêu, Bơ, Sầu riêng", role: "Tổng hợp hormone Auxin, giúp phát triển chồi non và mở rộng diện tích lá.", deficiency: "Lá nhỏ, hẹp, mọc thành chùm (chùn đọt), đốt cành ngắn trên cà phê.", tip: "Phun kẽm Chelate hoặc kẽm sunfat nồng độ nhẹ đầu mùa mưa khi ra cơi đọt." },
+      42: { group: "Vi lượng", img: "15_Mo.png", crops: "Cà phê, Hồ tiêu, Cây họ đậu che phủ đất", role: "Thành phần enzyme khử Nitrat, giúp chuyển hóa đạm và cố định đạm nốt sần.", deficiency: "Lá xoăn mép hình cái muỗng, vàng loang lổ giống thiếu đạm.", tip: "Giữ pH đất bazan ổn định bằng vôi và bổ sung vi lượng TE." }
+    };
+
+    // Danh sách đủ 118 nguyên tố: [Z, Ký hiệu, Tên, Nguyên tử khối, Cột (1-18), Hàng (1-9), Lớp màu, Loại]
+    const ALL_118 = [
+      [1,"H","Hydrogen","1.008",1,1,"c-nonmetal","Phi kim"],[2,"He","Helium","4.003",18,1,"c-noble","Khí hiếm"],
+      [3,"Li","Lithium","6.94",1,2,"c-alkali","Kim loại kiềm"],[4,"Be","Beryllium","9.012",2,2,"c-alkaline","Kiềm thổ"],
+      [5,"B","Boron","10.81",13,2,"c-metalloid","Á kim"],[6,"C","Carbon","12.011",14,2,"c-nonmetal","Phi kim"],
+      [7,"N","Nitrogen","14.007",15,2,"c-nonmetal","Phi kim"],[8,"O","Oxygen","15.999",16,2,"c-nonmetal","Phi kim"],
+      [9,"F","Fluorine","18.998",17,2,"c-halogen","Halogen"],[10,"Ne","Neon","20.180",18,2,"c-noble","Khí hiếm"],
+      [11,"Na","Sodium","22.990",1,3,"c-alkali","Kim loại kiềm"],[12,"Mg","Magnesium","24.305",2,3,"c-alkaline","Kiềm thổ"],
+      [13,"Al","Aluminium","26.982",13,3,"c-post","Kim loại sau chuyển tiếp"],[14,"Si","Silicon","28.085",14,3,"c-metalloid","Á kim"],
+      [15,"P","Phosphorus","30.974",15,3,"c-nonmetal","Phi kim"],[16,"S","Sulfur","32.06",16,3,"c-nonmetal","Phi kim"],
+      [17,"Cl","Chlorine","35.45",17,3,"c-halogen","Halogen"],[18,"Ar","Argon","39.948",18,3,"c-noble","Khí hiếm"],
+      [19,"K","Potassium","39.098",1,4,"c-alkali","Kim loại kiềm"],[20,"Ca","Calcium","40.078",2,4,"c-alkaline","Kiềm thổ"],
+      [21,"Sc","Scandium","44.956",3,4,"c-transition","Kim loại chuyển tiếp"],[22,"Ti","Titanium","47.867",4,4,"c-transition","Kim loại chuyển tiếp"],
+      [23,"V","Vanadium","50.942",5,4,"c-transition","Kim loại chuyển tiếp"],[24,"Cr","Chromium","51.996",6,4,"c-transition","Kim loại chuyển tiếp"],
+      [25,"Mn","Manganese","54.938",7,4,"c-transition","Kim loại chuyển tiếp"],[26,"Fe","Iron","55.845",8,4,"c-transition","Kim loại chuyển tiếp"],
+      [27,"Co","Cobalt","58.933",9,4,"c-transition","Kim loại chuyển tiếp"],[28,"Ni","Nickel","58.693",10,4,"c-transition","Kim loại chuyển tiếp"],
+      [29,"Cu","Copper","63.546",11,4,"c-transition","Kim loại chuyển tiếp"],[30,"Zn","Zinc","65.38",12,4,"c-transition","Kim loại chuyển tiếp"],
+      [31,"Ga","Gallium","69.723",13,4,"c-post","Kim loại sau chuyển tiếp"],[32,"Ge","Germanium","72.630",14,4,"c-metalloid","Á kim"],
+      [33,"As","Arsenic","74.922",15,4,"c-metalloid","Á kim"],[34,"Se","Selenium","78.971",16,4,"c-nonmetal","Phi kim"],
+      [35,"Br","Bromine","79.904",17,4,"c-halogen","Halogen"],[36,"Kr","Krypton","83.798",18,4,"c-noble","Khí hiếm"],
+      [37,"Rb","Rubidium","85.468",1,5,"c-alkali","Kim loại kiềm"],[38,"Sr","Strontium","87.62",2,5,"c-alkaline","Kiềm thổ"],
+      [39,"Y","Yttrium","88.906",3,5,"c-transition","Kim loại chuyển tiếp"],[40,"Zr","Zirconium","91.224",4,5,"c-transition","Kim loại chuyển tiếp"],
+      [41,"Nb","Niobium","92.906",5,5,"c-transition","Kim loại chuyển tiếp"],[42,"Mo","Molybdenum","95.95",6,5,"c-transition","Kim loại chuyển tiếp"],
+      [43,"Tc","Technetium","(98)",7,5,"c-transition","Kim loại chuyển tiếp"],[44,"Ru","Ruthenium","101.07",8,5,"c-transition","Kim loại chuyển tiếp"],
+      [45,"Rh","Rhodium","102.91",9,5,"c-transition","Kim loại chuyển tiếp"],[46,"Pd","Palladium","106.42",10,5,"c-transition","Kim loại chuyển tiếp"],
+      [47,"Ag","Silver","107.87",11,5,"c-transition","Kim loại chuyển tiếp"],[48,"Cd","Cadmium","112.41",12,5,"c-transition","Kim loại chuyển tiếp"],
+      [49,"In","Indium","114.82",13,5,"c-post","Kim loại sau chuyển tiếp"],[50,"Sn","Tin","118.71",14,5,"c-post","Kim loại sau chuyển tiếp"],
+      [51,"Sb","Antimony","121.76",15,5,"c-metalloid","Á kim"],[52,"Te","Tellurium","127.60",16,5,"c-metalloid","Á kim"],
+      [53,"I","Iodine","126.90",17,5,"c-halogen","Halogen"],[54,"Xe","Xenon","131.29",18,5,"c-noble","Khí hiếm"],
+      [55,"Cs","Caesium","132.91",1,6,"c-alkali","Kim loại kiềm"],[56,"Ba","Barium","137.33",2,6,"c-alkaline","Kiềm thổ"],
+      [72,"Hf","Hafnium","178.49",4,6,"c-transition","Kim loại chuyển tiếp"],[73,"Ta","Tantalum","180.95",5,6,"c-transition","Kim loại chuyển tiếp"],
+      [74,"W","Tungsten","183.84",6,6,"c-transition","Kim loại chuyển tiếp"],[75,"Re","Rhenium","186.21",7,6,"c-transition","Kim loại chuyển tiếp"],
+      [76,"Os","Osmium","190.23",8,6,"c-transition","Kim loại chuyển tiếp"],[77,"Ir","Iridium","192.22",9,6,"c-transition","Kim loại chuyển tiếp"],
+      [78,"Pt","Platinum","195.08",10,6,"c-transition","Kim loại chuyển tiếp"],[79,"Au","Gold","196.97",11,6,"c-transition","Kim loại chuyển tiếp"],
+      [80,"Hg","Mercury","200.59",12,6,"c-transition","Kim loại chuyển tiếp"],[81,"Tl","Thallium","204.38",13,6,"c-post","Kim loại sau chuyển tiếp"],
+      [82,"Pb","Lead","207.2",14,6,"c-post","Kim loại sau chuyển tiếp"],[83,"Bi","Bismuth","208.98",15,6,"c-post","Kim loại sau chuyển tiếp"],
+      [84,"Po","Polonium","(209)",16,6,"c-post","Kim loại sau chuyển tiếp"],[85,"At","Astatine","(210)",17,6,"c-halogen","Halogen"],
+      [86,"Rn","Radon","(222)",18,6,"c-noble","Khí hiếm"],
+      [87,"Fr","Francium","(223)",1,7,"c-alkali","Kim loại kiềm"],[88,"Ra","Radium","(226)",2,7,"c-alkaline","Kiềm thổ"],
+      [104,"Rf","Rutherfordium","(267)",4,7,"c-transition","Kim loại chuyển tiếp"],[105,"Db","Dubnium","(268)",5,7,"c-transition","Kim loại chuyển tiếp"],
+      [106,"Sg","Seaborgium","(269)",6,7,"c-transition","Kim loại chuyển tiếp"],[107,"Bh","Bohrium","(270)",7,7,"c-transition","Kim loại chuyển tiếp"],
+      [108,"Hs","Hassium","(277)",8,7,"c-transition","Kim loại chuyển tiếp"],[109,"Mt","Meitnerium","(278)",9,7,"c-transition","Kim loại chuyển tiếp"],
+      [110,"Ds","Darmstadtium","(281)",10,7,"c-transition","Kim loại chuyển tiếp"],[111,"Rg","Roentgenium","(282)",11,7,"c-transition","Kim loại chuyển tiếp"],
+      [112,"Cn","Copernicium","(285)",12,7,"c-transition","Kim loại chuyển tiếp"],[113,"Nh","Nihonium","(286)",13,7,"c-post","Kim loại sau chuyển tiếp"],
+      [114,"Fl","Flerovium","(289)",14,7,"c-post","Kim loại sau chuyển tiếp"],[115,"Mc","Moscovium","(290)",15,7,"c-post","Kim loại sau chuyển tiếp"],
+      [116,"Lv","Livermorium","(293)",16,7,"c-post","Kim loại sau chuyển tiếp"],[117,"Ts","Tennessine","(294)",17,7,"c-halogen","Halogen"],
+      [118,"Og","Oganesson","(294)",18,7,"c-noble","Khí hiếm"],
+      // Lanthanides (Hàng 9, Cột 4–18)
+      [57,"La","Lanthanum","138.91",4,9,"c-lanthanide","Họ Lanthanide"],[58,"Ce","Cerium","140.12",5,9,"c-lanthanide","Họ Lanthanide"],
+      [59,"Pr","Praseodymium","140.91",6,9,"c-lanthanide","Họ Lanthanide"],[60,"Nd","Neodymium","144.24",7,9,"c-lanthanide","Họ Lanthanide"],
+      [61,"Pm","Promethium","(145)",8,9,"c-lanthanide","Họ Lanthanide"],[62,"Sm","Samarium","150.36",9,9,"c-lanthanide","Họ Lanthanide"],
+      [63,"Eu","Europium","151.96",10,9,"c-lanthanide","Họ Lanthanide"],[64,"Gd","Gadolinium","157.25",11,9,"c-lanthanide","Họ Lanthanide"],
+      [65,"Tb","Terbium","158.93",12,9,"c-lanthanide","Họ Lanthanide"],[66,"Dy","Dysprosium","162.50",13,9,"c-lanthanide","Họ Lanthanide"],
+      [67,"Ho","Holmium","164.93",14,9,"c-lanthanide","Họ Lanthanide"],[68,"Er","Erbium","167.26",15,9,"c-lanthanide","Họ Lanthanide"],
+      [69,"Tm","Thulium","168.93",16,9,"c-lanthanide","Họ Lanthanide"],[70,"Yb","Ytterbium","173.05",17,9,"c-lanthanide","Họ Lanthanide"],
+      [71,"Lu","Lutetium","174.97",18,9,"c-lanthanide","Họ Lanthanide"],
+      // Actinides (Hàng 10, Cột 4–18)
+      [89,"Ac","Actinium","(227)",4,10,"c-actinide","Họ Actinide"],[90,"Th","Thorium","232.04",5,10,"c-actinide","Họ Actinide"],
+      [91,"Pa","Protactinium","231.04",6,10,"c-actinide","Họ Actinide"],[92,"U","Uranium","238.03",7,10,"c-actinide","Họ Actinide"],
+      [93,"Np","Neptunium","(237)",8,10,"c-actinide","Họ Actinide"],[94,"Pu","Plutonium","(244)",9,10,"c-actinide","Họ Actinide"],
+      [95,"Am","Americium","(243)",10,10,"c-actinide","Họ Actinide"],[96,"Cm","Curium","(247)",11,10,"c-actinide","Họ Actinide"],
+      [97,"Bk","Berkelium","(247)",12,10,"c-actinide","Họ Actinide"],[98,"Cf","Californium","(251)",13,10,"c-actinide","Họ Actinide"],
+      [99,"Es","Einsteinium","(252)",14,10,"c-actinide","Họ Actinide"],[100,"Fm","Fermium","(257)",15,10,"c-actinide","Họ Actinide"],
+      [101,"Md","Mendelevium","(258)",16,10,"c-actinide","Họ Actinide"],[102,"No","Nobelium","(259)",17,10,"c-actinide","Họ Actinide"],
+      [103,"Lr","Lawrencium","(266)",18,10,"c-actinide","Họ Actinide"]
     ];
 
     let currentEl = null;
 
-    function renderGrid(list) {
-      const grid = document.getElementById("element-grid");
-      grid.innerHTML = "";
-      list.forEach(el => {
-        const card = document.createElement("div");
-        card.className = "el-card";
-        card.onclick = () => openModal(el);
-        card.innerHTML = `
-          <div class="el-top"><span class="el-z">${el.z}</span><span>${el.mass}</span></div>
-          <div class="el-symbol" style="color:${el.color}">${el.symbol}</div>
-          <div class="el-name">${el.name}</div>
-          <div class="el-group">${el.group}</div>
+    function renderTable(filterMode = 'all') {
+      const wrap = document.getElementById("ptable");
+      wrap.innerHTML = "";
+
+      // Ô ghi chú 57-71 và 89-103
+      const lBox = document.createElement("div");
+      lBox.className = "el-cell"; lBox.style.gridColumn = 3; lBox.style.gridRow = 6; lBox.style.opacity = 0.6; lBox.style.cursor = "default";
+      lBox.innerHTML = `<div class="el-z">57–71</div><div class="el-sym c-lanthanide" style="font-size:0.9rem;">La–Lu</div><div class="el-name">Lanthanide</div>`;
+      wrap.appendChild(lBox);
+
+      const aBox = document.createElement("div");
+      aBox.className = "el-cell"; aBox.style.gridColumn = 3; aBox.style.gridRow = 7; aBox.style.opacity = 0.6; aBox.style.cursor = "default";
+      aBox.innerHTML = `<div class="el-z">89–103</div><div class="el-sym c-actinide" style="font-size:0.9rem;">Ac–Lr</div><div class="el-name">Actinide</div>`;
+      wrap.appendChild(aBox);
+
+      const spacer = document.createElement("div");
+      spacer.className = "spacer-row"; spacer.style.gridRow = 8;
+      wrap.appendChild(spacer);
+
+      ALL_118.forEach(item => {
+        const [z, sym, name, mass, col, row, colorCls, cat] = item;
+        const tn = TAY_NGUYEN[z];
+        const cell = document.createElement("div");
+        cell.className = "el-cell" + (tn ? " tay-nguyen" : "");
+        cell.style.gridColumn = col;
+        cell.style.gridRow = row;
+
+        if (filterMode === 'tn' && !tn) cell.classList.add("dimmed");
+        if (filterMode !== 'all' && filterMode !== 'tn' && (!tn || tn.group !== filterMode)) cell.classList.add("dimmed");
+
+        cell.onclick = () => openModal(item);
+        cell.innerHTML = `
+          <div class="el-z">${z}</div>
+          <div class="el-sym ${colorCls}">${sym}</div>
+          <div class="el-name">${name}</div>
         `;
-        grid.appendChild(card);
+        wrap.appendChild(cell);
       });
     }
 
-    function filterGroup(group, btn) {
+    function setFilter(mode, btn) {
       document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
       btn.classList.add("active");
-      renderGrid(group === "all" ? ELEMENTS : ELEMENTS.filter(e => e.group === group));
+      renderTable(mode);
     }
 
-    function openModal(el) {
-      currentEl = el;
-      document.getElementById("m-img").src = el.img;
-      document.getElementById("m-title").textContent = `${el.z} • ${el.name} (${el.symbol})`;
-      document.getElementById("m-group").textContent = `Nhóm: ${el.group}`;
-      document.getElementById("m-mass").textContent = `M = ${el.mass}`;
-      document.getElementById("m-shells").textContent = `Lớp e: (${el.shells})`;
-      document.getElementById("m-crops").textContent = el.crops;
-      document.getElementById("m-role").textContent = el.role;
-      document.getElementById("m-def").textContent = el.deficiency;
-      document.getElementById("m-tip").textContent = el.tip;
+    function openModal(item) {
+      const [z, sym, name, mass, col, row, colorCls, cat] = item;
+      const tn = TAY_NGUYEN[z];
+      currentEl = { z, sym, name, mass, cat, tn };
+
+      const box = document.getElementById("modal-box");
+      document.getElementById("m-title").textContent = `${z} • ${name} (${sym})`;
+      document.getElementById("m-cat").textContent = tn ? `${cat} • ${tn.group}` : cat;
+      document.getElementById("m-mass").textContent = `M = ${mass}`;
+      document.getElementById("m-pos").textContent = row <= 7 ? `Chu kỳ ${row} • Nhóm ${col}` : (row === 9 ? "Chu kỳ 6 • Lanthanide" : "Chu kỳ 7 • Actinide");
+
+      if (tn) {
+        box.classList.remove("chem-only");
+        document.getElementById("m-img-wrap").style.display = "block";
+        document.getElementById("m-img").src = tn.img;
+        document.getElementById("tn-details").style.display = "block";
+        document.getElementById("chem-note").style.display = "none";
+        document.getElementById("btn-speak").style.display = "inline-flex";
+        document.getElementById("btn-modal-ar").style.display = "inline-flex";
+        document.getElementById("m-crops").textContent = tn.crops;
+        document.getElementById("m-role").textContent = tn.role;
+        document.getElementById("m-def").textContent = tn.deficiency;
+        document.getElementById("m-tip").textContent = tn.tip;
+      } else {
+        box.classList.add("chem-only");
+        document.getElementById("m-img-wrap").style.display = "none";
+        document.getElementById("tn-details").style.display = "none";
+        document.getElementById("chem-note").style.display = "block";
+        document.getElementById("btn-speak").style.display = "none";
+        document.getElementById("btn-modal-ar").style.display = "none";
+      }
       document.getElementById("modal-backdrop").classList.add("open");
     }
 
@@ -299,15 +412,16 @@
     }
 
     function speakCurrent() {
-      if (!currentEl) return;
+      if (!currentEl || !currentEl.tn) return;
       window.speechSynthesis.cancel();
-      const text = `Nguyên tố ${currentEl.name}, ký hiệu ${currentEl.symbol}, số hiệu ${currentEl.z}, thuộc nhóm ${currentEl.group}. Dùng cho ${currentEl.crops}. Vai trò: ${currentEl.role} Dấu hiệu thiếu hụt: ${currentEl.deficiency} Lưu ý bón phân: ${currentEl.tip}`;
+      const t = currentEl.tn;
+      const text = `Nguyên tố ${currentEl.name}, ký hiệu ${currentEl.sym}, số hiệu ${currentEl.z}, thuộc nhóm ${t.group}. Dùng cho ${t.crops}. Vai trò: ${t.role} Dấu hiệu thiếu hụt: ${t.deficiency} Lưu ý bón phân: ${t.tip}`;
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "vi-VN";
       window.speechSynthesis.speak(u);
     }
 
-    // Trợ lý AI (Gemini API)
+    // Trợ lý AI
     function toggleAI() {
       document.getElementById("ai-drawer").classList.toggle("open");
       const saved = localStorage.getItem("gemini_api_key");
@@ -324,7 +438,9 @@
       closeModal();
       const drawer = document.getElementById("ai-drawer");
       if (!drawer.classList.contains("open")) toggleAI();
-      document.getElementById("ai-input").value = `Giải thích vai trò của nguyên tố ${currentEl.name} (${currentEl.symbol}) và cách nhận biết thiếu hụt trên cây trồng Tây Nguyên.`;
+      document.getElementById("ai-input").value = currentEl.tn
+        ? `Giải thích cấu hình electron, tính chất hóa học của ${currentEl.name} (${currentEl.sym}) và vai trò với cây trồng Tây Nguyên.`
+        : `Viết cấu hình electron, nêu vị trí, tính chất hóa học đặc trưng và ứng dụng của nguyên tố ${currentEl.name} (${currentEl.sym}, Z=${currentEl.z}).`;
       sendAI();
     }
 
@@ -359,7 +475,7 @@
           })
         });
         const data = await res.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text ||data?.error?.message || "Không nhận được phản hồi. Hãy kiểm tra lại API Key.";
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.error?.message || "Không nhận được phản hồi. Hãy kiểm tra lại API Key.";
         document.getElementById(loadingId).textContent = reply;
       } catch (err) {
         document.getElementById(loadingId).textContent = "❌ Lỗi kết nối API. Vui lòng kiểm tra mạng hoặc API Key.";
@@ -367,7 +483,7 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    renderGrid(ELEMENTS);
+    renderTable('all');
   </script>
 </body>
 </html>
