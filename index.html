@@ -163,7 +163,7 @@
     .info-box.tip strong { color: #4fc3f7; }
     .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
-    /* Bộ điều khiển thuyết minh 3 ngôn ngữ + Phụ đề */
+    /* Bộ điều khiển thuyết minh song ngữ + Phụ đề */
     .voice-panel {
       margin-top: 10px;
       padding: 10px 12px;
@@ -441,14 +441,13 @@
           <div class="info-box tip"><strong>🌾 Lưu ý bón phân (Đất bazan):</strong> <span id="m-tip"></span></div>
         </div>
 
-        <!-- Bộ thuyết minh 3 ngôn ngữ + Phụ đề -->
+        <!-- Bộ thuyết minh song ngữ (Tiếng Việt - English) + Phụ đề -->
         <div class="voice-panel" id="voicePanel">
           <div class="voice-controls">
             <span class="voice-label">🎙️ Thuyết minh:</span>
             <div class="lang-switch" role="group" aria-label="Chọn ngôn ngữ thuyết minh">
               <button type="button" class="lang-btn active" data-lang="vi" onclick="setVoiceLang('vi')">🇻🇳 Tiếng Việt</button>
               <button type="button" class="lang-btn" data-lang="en" onclick="setVoiceLang('en')">🇬🇧 English</button>
-              <button type="button" class="lang-btn" data-lang="ede" onclick="setVoiceLang('ede')">🏔️ Ê Đê</button>
             </div>
             <button type="button" class="speak-btn" id="btnSpeak" onclick="toggleSpeakElement()">🔊 Nghe thuyết minh</button>
             <button type="button" class="stop-btn" id="btnStop" onclick="stopNarration()">⏹ Dừng</button>
@@ -541,7 +540,7 @@
           <ul>
             <li><strong>Lớp 1 – Hóa học (GDPT 2018):</strong> Tra cứu đầy đủ 118 nguyên tố (cấu hình electron, phân bố lớp, độ âm điện, số oxi hóa, trạng thái) kèm mô hình nguyên tử AR 3D trực quan.</li>
             <li><strong>Lớp 2 – Sinh học & Nông nghiệp Tây Nguyên:</strong> Hệ thống hóa 16 nguyên tố dinh dưỡng thiết yếu kèm bộ ảnh nhận biết trực quan triệu chứng thiếu hụt trên cà phê, sầu riêng, hồ tiêu, bơ, mắc ca.</li>
-            <li><strong>Lớp 3 – Công nghệ số (WebAR & AI):</strong> Quét thẻ tranh thổ cẩm bằng WebAR, Camera AR 3D cho 118 nguyên tố, thuyết minh đa ngôn ngữ (Tiếng Việt, English, Ê Đê), ôn tập bằng Quiz nhanh và hỏi đáp trực tiếp với Trợ lý AI.</li>
+            <li><strong>Lớp 3 – Công nghệ số (WebAR & AI):</strong> Quét thẻ tranh thổ cẩm bằng WebAR, Camera AR 3D cho 118 nguyên tố, thuyết minh song ngữ (Tiếng Việt, English), ôn tập bằng Quiz nhanh và hỏi đáp trực tiếp với Trợ lý AI.</li>
           </ul>
         </div>
         <div class="stem-sec">
@@ -1184,7 +1183,7 @@
       box.scrollTop = box.scrollHeight;
 
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -1242,13 +1241,12 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    /* ================= BỘ THUYẾT MINH 3 NGÔN NGỮ (VIỆT - ANH - Ê ĐÊ) + PHỤ ĐỀ ================= */
+    /* ================= BỘ THUYẾT MINH SONG NGỮ (TIẾNG VIỆT - ENGLISH) + PHỤ ĐỀ ================= */
     (() => {
-      const EDE_AUDIO_BASE_PATH = 'audio/ede/';
       const STORAGE_LANG_KEY = 'stem_voice_lang';
       const STORAGE_RATE_KEY = 'stem_voice_rate';
 
-      let currentVoiceLang = localStorage.getItem(STORAGE_LANG_KEY) || 'vi';
+      let currentVoiceLang = localStorage.getItem(STORAGE_LANG_KEY) === 'en' ? 'en' : 'vi';
       let currentVoiceRate = parseFloat(localStorage.getItem(STORAGE_RATE_KEY) || '0.96');
       let currentAudioPlayer = null;
       let activeMode = null;
@@ -1273,12 +1271,6 @@
         C:  { role: 'Backbone of all organic compounds and plant biomass.', deficiency: 'Limited growth if photosynthesis and CO2 uptake are restricted.' },
         H:  { role: 'Essential in water, carbohydrates, and cellular energy transport.', deficiency: 'Occurs alongside water stress or dehydration.' },
         O:  { role: 'Vital for root respiration and cellular energy release.', deficiency: 'Root suffocation in waterlogged or compacted soil.' }
-      };
-
-      const EDE_NUTRITION_NOTES = {
-        B: { text: "Nguyên tố Bo (B), số hiệu 5. Đru kơ ƀông m'ngăt, kơ-ăn h'ra m'drôk, tơ-lâo tơ-rưh kơ-ăn kơ phung phơ̆ng ti Tây Nguyên (cà phê, sầu riêng, hồ tiêu)." },
-        N: { text: "Nguyên tố Nitơ (N), số hiệu 7. Đru kơ hla kơ-ăn m'drôk h'ra, kơ-ăn tluôn m'drôk; dơ̆ng kơ-ăn tơ-rưh hla t'măn." },
-        K: { text: "Nguyên tố Kali (K), số hiệu 19. Đru kơ ƀăng kơ-ăn h'ra tluôn, kơ-ăn m'drôk dơ̆ng kơ-ăn, kơ-ăn m'drôk h'ra." }
       };
 
       function setStatus(msg) {
@@ -1325,7 +1317,7 @@
       };
 
       window.setVoiceLang = function (lang) {
-        if (!['vi', 'en', 'ede'].includes(lang)) return;
+        if (!['vi', 'en'].includes(lang)) return;
         currentVoiceLang = lang;
         localStorage.setItem(STORAGE_LANG_KEY, lang);
 
@@ -1364,7 +1356,6 @@
         if (lang === 'en') {
           const nut = EN_NUTRITION_NOTES[sym];
           let msg = `Element ${name}, symbol ${sym}, atomic number ${z}. `;
-          if (el.electronConfig) msg += `Electron configuration: ${el.electronConfig}. `;
           if (nut) {
             msg += `Agricultural role: ${nut.role} Deficiency sign: ${nut.deficiency}`;
           } else if (tnObj) {
@@ -1373,16 +1364,7 @@
           return msg.trim();
         }
 
-        if (lang === 'ede') {
-          const edeItem = EDE_NUTRITION_NOTES[sym];
-          if (edeItem && edeItem.text) return edeItem.text;
-          const tnRole = tnObj?.role ? `H'ra kơ phung kơ-ăn: ${tnObj.role} ` : '';
-          const tnDef = tnObj?.deficiency ? `Tơ-rưh thiếu chất: ${tnObj.deficiency}` : '';
-          return `Nguyên tố ${name} (${sym}), số nguyên tử ${z}. ${tnRole}${tnDef}`.trim();
-        }
-
         let msg = `Nguyên tố ${name}, ký hiệu ${sym}, số hiệu nguyên tử ${z}. `;
-        if (el.electronConfig) msg += `Cấu hình electron: ${el.electronConfig}. `;
         if (tnObj) {
           if (tnObj.crops) msg += `Dùng cho ${tnObj.crops}. `;
           if (tnObj.role) msg += `Vai trò: ${tnObj.role} `;
@@ -1390,6 +1372,31 @@
           if (tnObj.tip) msg += `Lưu ý bón phân: ${tnObj.tip}`;
         }
         return msg.trim();
+      }
+
+      function splitTextChunks(text, maxLen = 160) {
+        const sentences = text.match(/[^.!?]+[.!?]*/g) || [text];
+        const result = [];
+        for (const s of sentences) {
+          const clean = s.trim();
+          if (!clean) continue;
+          if (clean.length <= maxLen) {
+            result.push(clean);
+          } else {
+            const parts = clean.split(/,\s*/);
+            let buf = '';
+            for (const p of parts) {
+              if ((buf + ', ' + p).length > maxLen && buf) {
+                result.push(buf);
+                buf = p;
+              } else {
+                buf = buf ? `${buf}, ${p}` : p;
+              }
+            }
+            if (buf) result.push(buf);
+          }
+        }
+        return result;
       }
 
       function pickBrowserVoice(langCode) {
@@ -1403,45 +1410,44 @@
         );
       }
 
+      function playOnlineTTS(text, tlCode) {
+        const chunks = splitTextChunks(text, 160);
+        let idx = 0;
+        activeMode = 'audio';
+        syncSpeakButton('playing');
+
+        function playNext() {
+          if (ttsCancelled || idx >= chunks.length) {
+            currentAudioPlayer = null;
+            activeMode = null;
+            syncSpeakButton('idle');
+            setStatus('');
+            return;
+          }
+          const part = chunks[idx++].trim();
+          if (!part) return playNext();
+
+          const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tlCode}&q=${encodeURIComponent(part)}`;
+          const audio = new Audio(url);
+          audio.playbackRate = currentVoiceRate;
+          currentAudioPlayer = audio;
+          audio.onended = playNext;
+          audio.onerror = playNext;
+          audio.play().catch(playNext);
+        }
+        playNext();
+      }
+
       function speakText(text, langCode, captionText, statusLabel) {
         setCaption(captionText || text);
         if (statusLabel) setStatus(statusLabel);
         ttsCancelled = false;
 
         const matchedVoice = pickBrowserVoice(langCode);
+        const tlCode = langCode.toLowerCase().startsWith('vi') ? 'vi' : 'en';
 
-        // Nếu là tiếng Việt nhưng máy chưa cài giọng Việt -> tự động dùng giọng Việt online
-        if (langCode.toLowerCase().startsWith('vi') && !matchedVoice) {
-          const chunks = text.match(/[^.!?]+[.!?]*/g) || [text];
-          let idx = 0;
-          activeMode = 'audio';
-          syncSpeakButton('playing');
-
-          function playNextChunk() {
-            if (ttsCancelled || idx >= chunks.length) {
-              currentAudioPlayer = null;
-              activeMode = null;
-              syncSpeakButton('idle');
-              setStatus('');
-              return;
-            }
-            const part = chunks[idx++].trim();
-            if (!part) return playNextChunk();
-
-            const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&q=${encodeURIComponent(part)}`;
-            const audio = new Audio(url);
-            audio.playbackRate = currentVoiceRate;
-            currentAudioPlayer = audio;
-            audio.onended = playNextChunk;
-            audio.onerror = playNextChunk;
-            audio.play().catch(playNextChunk);
-          }
-          playNextChunk();
-          return;
-        }
-
-        if (!('speechSynthesis' in window)) {
-          setStatus('Trình duyệt không hỗ trợ đọc giọng nói; đang hiển thị phụ đề.');
+        if (!matchedVoice || !('speechSynthesis' in window)) {
+          playOnlineTTS(text, tlCode);
           return;
         }
 
@@ -1449,7 +1455,7 @@
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = langCode;
         utter.rate = currentVoiceRate;
-        if (matchedVoice) utter.voice = matchedVoice;
+        utter.voice = matchedVoice;
 
         activeMode = 'speech';
         syncSpeakButton('playing');
@@ -1463,8 +1469,7 @@
         utter.onerror = (e) => {
           if (e.error === 'interrupted' || e.error === 'canceled') return;
           activeMode = null;
-          syncSpeakButton('idle');
-          setStatus('Không phát được giọng nói trực tiếp, vui lòng đọc phụ đề bên dưới.');
+          playOnlineTTS(text, tlCode);
         };
 
         window.speechSynthesis.speak(utter);
@@ -1503,39 +1508,6 @@
         if (!el) {
           setCaption('Hãy bấm chọn một nguyên tố trên bảng tuần hoàn trước khi nghe thuyết minh.');
           setStatus('Chưa chọn nguyên tố.');
-          return;
-        }
-
-        if (currentVoiceLang === 'ede') {
-          const sym = (el.symbol || el.sym || '').trim();
-          const edeText = buildNarrationText(el, 'ede');
-          setCaption(`🏔️ [Ê Đê] ${edeText}`);
-          ttsCancelled = false;
-
-          const audioUrl = `${EDE_AUDIO_BASE_PATH}${encodeURIComponent(sym)}.mp3`;
-          const audio = new Audio(audioUrl);
-          currentAudioPlayer = audio;
-          activeMode = 'audio';
-          syncSpeakButton('playing');
-          setStatus(`Đang tải file ghi âm Ê Đê (${audioUrl})...`);
-
-          audio.onplay = () => setStatus('Đang phát giọng thu âm tiếng Ê Đê.');
-          audio.onended = () => {
-            currentAudioPlayer = null;
-            activeMode = null;
-            syncSpeakButton('idle');
-            setStatus('');
-          };
-          audio.onerror = () => {
-            currentAudioPlayer = null;
-            activeMode = null;
-            speakText(edeText, 'vi-VN', `🏔️ [Ê Đê] ${edeText}`, 'Chưa có file .mp3 riêng — đang đọc hỗ trợ & hiện phụ đề Ê Đê.');
-          };
-          audio.play().catch(() => {
-            currentAudioPlayer = null;
-            activeMode = null;
-            speakText(edeText, 'vi-VN', `🏔️ [Ê Đê] ${edeText}`, 'Đang đọc hỗ trợ & hiện phụ đề tiếng Ê Đê.');
-          });
           return;
         }
 
