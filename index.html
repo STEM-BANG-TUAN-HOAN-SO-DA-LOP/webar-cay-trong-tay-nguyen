@@ -1184,16 +1184,19 @@
       box.scrollTop = box.scrollHeight;
 
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse&key=${key}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: "Bạn là chuyên gia Hóa học THPT (GDPT 2018) và Kỹ sư Nông nghiệp Tây Nguyên. Trả lời cực kỳ ngắn gọn (dưới 120 từ), dùng gạch đầu dòng trực tiếp, dễ hiểu bằng tiếng Việt. TUYỆT ĐỐI KHÔNG dùng mã LaTeX (không dùng dấu $, _, ^) và KHÔNG dùng dấu sao (**). Hãy viết công thức hóa học trực tiếp bằng ký tự chỉ số đẹp như: CO₂, H₂O, K₂SO₄, NH₄⁺, Fe³⁺." }] },
+            systemInstruction: {
+              parts: [{
+                text: "Bạn là chuyên gia Hóa học THPT (GDPT 2018) và Kỹ sư Nông nghiệp Tây Nguyên. Trả lời cực kỳ ngắn gọn (dưới 120 từ), dùng gạch đầu dòng trực tiếp, dễ hiểu bằng tiếng Việt. TUYỆT ĐỐI KHÔNG dùng mã LaTeX (không dùng dấu $, _, ^) và KHÔNG dùng dấu sao (**). Hãy viết công thức hóa học trực tiếp bằng ký tự chỉ số đẹp như: CO₂, H₂O, K₂SO₄, NH₄⁺, Fe³⁺."
+              }]
+            },
             contents: [{ parts: [{ text: q }] }],
             generationConfig: {
               maxOutputTokens: 400,
-              temperature: 0.4,
-              thinkingConfig: { thinkingBudget: 0 }
+              temperature: 0.4
             }
           })
         });
@@ -1249,6 +1252,7 @@
       let currentVoiceRate = parseFloat(localStorage.getItem(STORAGE_RATE_KEY) || '0.96');
       let currentAudioPlayer = null;
       let activeMode = null;
+      let ttsCancelled = false;
 
       window.currentSelectedElement = null;
 
@@ -1338,6 +1342,7 @@
       };
 
       window.stopNarration = function () {
+        ttsCancelled = true;
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         if (currentAudioPlayer) {
           currentAudioPlayer.pause();
@@ -1401,6 +1406,39 @@
       function speakText(text, langCode, captionText, statusLabel) {
         setCaption(captionText || text);
         if (statusLabel) setStatus(statusLabel);
+        ttsCancelled = false;
+
+        const matchedVoice = pickBrowserVoice(langCode);
+
+        // Nếu là tiếng Việt nhưng máy chưa cài giọng Việt -> tự động dùng giọng Việt online
+        if (langCode.toLowerCase().startsWith('vi') && !matchedVoice) {
+          const chunks = text.match(/[^.!?]+[.!?]*/g) || [text];
+          let idx = 0;
+          activeMode = 'audio';
+          syncSpeakButton('playing');
+
+          function playNextChunk() {
+            if (ttsCancelled || idx >= chunks.length) {
+              currentAudioPlayer = null;
+              activeMode = null;
+              syncSpeakButton('idle');
+              setStatus('');
+              return;
+            }
+            const part = chunks[idx++].trim();
+            if (!part) return playNextChunk();
+
+            const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&q=${encodeURIComponent(part)}`;
+            const audio = new Audio(url);
+            audio.playbackRate = currentVoiceRate;
+            currentAudioPlayer = audio;
+            audio.onended = playNextChunk;
+            audio.onerror = playNextChunk;
+            audio.play().catch(playNextChunk);
+          }
+          playNextChunk();
+          return;
+        }
 
         if (!('speechSynthesis' in window)) {
           setStatus('Trình duyệt không hỗ trợ đọc giọng nói; đang hiển thị phụ đề.');
@@ -1411,8 +1449,6 @@
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = langCode;
         utter.rate = currentVoiceRate;
-
-        const matchedVoice = pickBrowserVoice(langCode);
         if (matchedVoice) utter.voice = matchedVoice;
 
         activeMode = 'speech';
@@ -1454,12 +1490,12 @@
           if (!currentAudioPlayer.paused) {
             currentAudioPlayer.pause();
             syncSpeakButton('paused');
-            setStatus('Đã tạm dừng bản ghi âm Ê Đê.');
+            setStatus('Đã tạm dừng thuyết minh.');
             return;
           }
           currentAudioPlayer.play();
           syncSpeakButton('playing');
-          setStatus('Đang phát bản ghi âm Ê Đê...');
+          setStatus('Đang tiếp tục thuyết minh...');
           return;
         }
 
@@ -1474,6 +1510,7 @@
           const sym = (el.symbol || el.sym || '').trim();
           const edeText = buildNarrationText(el, 'ede');
           setCaption(`🏔️ [Ê Đê] ${edeText}`);
+          ttsCancelled = false;
 
           const audioUrl = `${EDE_AUDIO_BASE_PATH}${encodeURIComponent(sym)}.mp3`;
           const audio = new Audio(audioUrl);
