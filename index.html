@@ -163,91 +163,6 @@
     .info-box.tip strong { color: #4fc3f7; }
     .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
-    /* Bộ điều khiển thuyết minh song ngữ + Phụ đề */
-    .voice-panel {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-    }
-    .voice-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 7px;
-    }
-    .voice-label {
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--gold);
-    }
-    .lang-switch {
-      display: inline-flex;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(0, 0, 0, 0.25);
-    }
-    .lang-btn {
-      padding: 5px 9px;
-      border: none;
-      background: transparent;
-      color: #fff;
-      cursor: pointer;
-      font-size: 0.8rem;
-      transition: background 0.18s ease, color 0.18s ease;
-    }
-    .lang-btn:hover { background: rgba(255, 255, 255, 0.12); }
-    .lang-btn.active {
-      background: #d97706;
-      color: #fff;
-      font-weight: 600;
-    }
-    .speak-btn, .stop-btn {
-      padding: 6px 11px;
-      border-radius: 8px;
-      border: none;
-      cursor: pointer;
-      font-size: 0.82rem;
-      font-weight: 600;
-    }
-    .speak-btn { background: #15803d; color: #fff; }
-    .speak-btn.speaking { background: #b45309; color: #fff; }
-    .stop-btn { background: rgba(255, 255, 255, 0.14); color: #fff; }
-    .voice-rate-wrap, .voice-auto-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .voice-rate-select {
-      padding: 3px 6px;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: #1e293b;
-      color: #f8fafc;
-      font-size: 0.78rem;
-    }
-    .narration-status {
-      margin-top: 7px;
-      font-size: 0.76rem;
-      color: #fbbf24;
-      font-weight: 500;
-    }
-    .narration-caption {
-      margin-top: 6px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.32);
-      border-left: 3px solid var(--gold);
-      font-size: 0.84rem;
-      line-height: 1.48;
-      color: #f3f4f6;
-    }
-
     /* Card chọn chế độ AR */
     .ar-mode-card {
       background: #231942; border: 1px solid #44337a; border-radius: 14px;
@@ -441,35 +356,9 @@
           <div class="info-box tip"><strong>🌾 Lưu ý bón phân (Đất bazan):</strong> <span id="m-tip"></span></div>
         </div>
 
-        <!-- Bộ thuyết minh song ngữ (Tiếng Việt - English) + Phụ đề -->
-        <div class="voice-panel" id="voicePanel">
-          <div class="voice-controls">
-            <span class="voice-label">🎙️ Thuyết minh:</span>
-            <div class="lang-switch" role="group" aria-label="Chọn ngôn ngữ thuyết minh">
-              <button type="button" class="lang-btn active" data-lang="vi" onclick="setVoiceLang('vi')">🇻🇳 Tiếng Việt</button>
-              <button type="button" class="lang-btn" data-lang="en" onclick="setVoiceLang('en')">🇬🇧 English</button>
-            </div>
-            <button type="button" class="speak-btn" id="btnSpeak" onclick="toggleSpeakElement()">🔊 Nghe thuyết minh</button>
-            <button type="button" class="stop-btn" id="btnStop" onclick="stopNarration()">⏹ Dừng</button>
-            <label class="voice-rate-wrap" title="Tốc độ đọc">
-              ⚡
-              <select id="voiceRate" class="voice-rate-select" onchange="updateVoiceRate(this.value)">
-                <option value="0.85">0.85x</option>
-                <option value="0.96" selected>1.0x</option>
-                <option value="1.15">1.15x</option>
-              </select>
-            </label>
-            <label class="voice-auto-wrap" title="Tự động đọc khi đổi ngôn ngữ">
-              <input type="checkbox" id="autoSpeakOnSwitch" />
-              <span>Tự đọc khi đổi</span>
-            </label>
-          </div>
-          <div class="narration-status" id="narrationStatus" style="display:none;"></div>
-          <div class="narration-caption" id="narrationCaption" style="display:none;"></div>
-        </div>
-
         <div class="modal-actions">
           <button class="btn btn-ar" onclick="openAtomAR()">📷 Xem nguyên tử AR (3D)</button>
+          <button class="btn btn-filter" id="btn-speak" onclick="speakCurrent()">🔊 Nghe thuyết minh</button>
           <button class="btn btn-ai" onclick="askAIAboutCurrent()">🤖 Hỏi AI chuyên sâu</button>
         </div>
       </div>
@@ -540,7 +429,7 @@
           <ul>
             <li><strong>Lớp 1 – Hóa học (GDPT 2018):</strong> Tra cứu đầy đủ 118 nguyên tố (cấu hình electron, phân bố lớp, độ âm điện, số oxi hóa, trạng thái) kèm mô hình nguyên tử AR 3D trực quan.</li>
             <li><strong>Lớp 2 – Sinh học & Nông nghiệp Tây Nguyên:</strong> Hệ thống hóa 16 nguyên tố dinh dưỡng thiết yếu kèm bộ ảnh nhận biết trực quan triệu chứng thiếu hụt trên cà phê, sầu riêng, hồ tiêu, bơ, mắc ca.</li>
-            <li><strong>Lớp 3 – Công nghệ số (WebAR & AI):</strong> Quét thẻ tranh thổ cẩm bằng WebAR, Camera AR 3D cho 118 nguyên tố, thuyết minh song ngữ (Tiếng Việt, English), ôn tập bằng Quiz nhanh và hỏi đáp trực tiếp với Trợ lý AI.</li>
+            <li><strong>Lớp 3 – Công nghệ số (WebAR & AI):</strong> Quét thẻ tranh thổ cẩm bằng WebAR, Camera AR 3D cho 118 nguyên tố, thuyết minh tiếng Việt, ôn tập bằng Quiz nhanh và hỏi đáp trực tiếp với Trợ lý AI.</li>
           </ul>
         </div>
         <div class="stem-sec">
@@ -737,6 +626,7 @@
 
     let currentEl = null;
     let activeFilter = 'all';
+    let currentAudio = null;
 
     function getBlock(col, row, z) {
       if (row >= 9) return "Nguyên tố f";
@@ -805,22 +695,12 @@
       const [z, sym, name, mass, col, row, colorCls, cat] = item;
       const tn = TAY_NGUYEN[z];
       const eInfo = getElectronInfo(z);
-      const period = row <= 7 ? row : (row === 9 ? 6 : 7);
-      const groupLabel = row <= 7 ? `Nhóm ${col}` : (row === 9 ? "Lanthanide" : "Actinide");
-
-      currentEl = {
-        z, sym, symbol: sym, name, mass, cat,
-        period, group: groupLabel,
-        electronConfig: eInfo.config,
-        tn, tayNguyen: tn || null, eInfo
-      };
-
-      if (window.setNarrationElement) window.setNarrationElement(currentEl);
+      currentEl = { z, sym, name, mass, cat, tn, eInfo };
 
       const box = document.getElementById("modal-box");
       document.getElementById("m-title").textContent = `${z} • ${name} (${sym})`;
       document.getElementById("m-cat").textContent = tn ? `${cat} • ${tn.group}` : cat;
-      document.getElementById("m-pos").textContent = `Chu kỳ ${period} • ${groupLabel}`;
+      document.getElementById("m-pos").textContent = row <= 7 ? `Chu kỳ ${row} • Nhóm ${col}` : (row === 9 ? "Chu kỳ 6 • Lanthanide" : "Chu kỳ 7 • Actinide");
       document.getElementById("m-block").textContent = getBlock(col, row, z);
 
       document.getElementById("m-config").textContent = eInfo.config;
@@ -837,6 +717,7 @@
         document.getElementById("m-img-wrap").style.display = "flex";
         document.getElementById("m-img").src = tn.img;
         document.getElementById("tn-details").style.display = "block";
+        document.getElementById("btn-speak").style.display = "inline-flex";
         document.getElementById("m-crops").textContent = tn.crops;
         document.getElementById("m-role").textContent = tn.role;
         document.getElementById("m-def").textContent = tn.deficiency;
@@ -852,6 +733,7 @@
         box.classList.add("chem-only");
         document.getElementById("m-img-wrap").style.display = "none";
         document.getElementById("tn-details").style.display = "none";
+        document.getElementById("btn-speak").style.display = "none";
         defWrap.style.display = "none";
       }
       document.getElementById("modal-backdrop").classList.add("open");
@@ -865,9 +747,42 @@
       document.getElementById("lightbox").classList.remove("open");
     }
 
+    function stopSpeaking() {
+      window.speechSynthesis.cancel();
+      if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+    }
+
     function closeModal() {
-      if (window.stopNarration) window.stopNarration();
+      stopSpeaking();
       document.getElementById("modal-backdrop").classList.remove("open");
+    }
+
+    function speakCurrent() {
+      if (!currentEl || !currentEl.tn) return;
+      stopSpeaking();
+      const t = currentEl.tn;
+      const text = `Nguyên tố ${currentEl.name}, ký hiệu ${currentEl.sym}, số hiệu ${currentEl.z}, thuộc nhóm ${t.group}. Dùng cho ${t.crops}. Vai trò: ${t.role} Dấu hiệu thiếu hụt: ${t.deficiency} Lưu ý bón phân: ${t.tip}`;
+
+      const voices = window.speechSynthesis.getVoices();
+      const viVoice = voices.find(v => v.lang.toLowerCase().includes("vi"));
+      if (viVoice) {
+        const u = new SpeechSynthesisUtterance(text);
+        u.voice = viVoice; u.lang = "vi-VN"; u.rate = 1.0;
+        window.speechSynthesis.speak(u);
+      } else {
+        const sentences = text.match(/[^.!?]+[.!?]*/g) || [text];
+        let idx = 0;
+        function playNext() {
+          if (idx >= sentences.length) return;
+          const chunk = sentences[idx++].trim();
+          if (!chunk) return playNext();
+          currentAudio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&q=${encodeURIComponent(chunk)}`);
+          currentAudio.onended = playNext;
+          currentAudio.onerror = playNext;
+          currentAudio.play().catch(() => {});
+        }
+        playNext();
+      }
     }
 
     /* ================= MENU CHỌN AR & CAMERA AR 3D (118 NGUYÊN TỐ) ================= */
@@ -1183,15 +1098,11 @@
       box.scrollTop = box.scrollHeight;
 
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse&key=${key}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            systemInstruction: {
-              parts: [{
-                text: "Bạn là chuyên gia Hóa học THPT (GDPT 2018) và Kỹ sư Nông nghiệp Tây Nguyên. Trả lời cực kỳ ngắn gọn (dưới 120 từ), dùng gạch đầu dòng trực tiếp, dễ hiểu bằng tiếng Việt. TUYỆT ĐỐI KHÔNG dùng mã LaTeX (không dùng dấu $, _, ^) và KHÔNG dùng dấu sao (**). Hãy viết công thức hóa học trực tiếp bằng ký tự chỉ số đẹp như: CO₂, H₂O, K₂SO₄, NH₄⁺, Fe³⁺."
-              }]
-            },
+            systemInstruction: { parts: [{ text: "Bạn là chuyên gia Hóa học THPT (GDPT 2018) và Kỹ sư Nông nghiệp Tây Nguyên. Trả lời cực kỳ ngắn gọn (dưới 120 từ), dùng gạch đầu dòng trực tiếp, dễ hiểu bằng tiếng Việt. TUYỆT ĐỐI KHÔNG dùng mã LaTeX (không dùng dấu $, _, ^) và KHÔNG dùng dấu sao (**). Hãy viết công thức hóa học trực tiếp bằng ký tự chỉ số đẹp như: CO₂, H₂O, K₂SO₄, NH₄⁺, Fe³⁺." }] },
             contents: [{ parts: [{ text: q }] }],
             generationConfig: {
               maxOutputTokens: 400,
@@ -1240,304 +1151,6 @@
       }
       box.scrollTop = box.scrollHeight;
     }
-
-    /* ================= BỘ THUYẾT MINH SONG NGỮ (TIẾNG VIỆT - ENGLISH) + PHỤ ĐỀ ================= */
-    (() => {
-      const STORAGE_LANG_KEY = 'stem_voice_lang';
-      const STORAGE_RATE_KEY = 'stem_voice_rate';
-
-      let currentVoiceLang = localStorage.getItem(STORAGE_LANG_KEY) === 'en' ? 'en' : 'vi';
-      let currentVoiceRate = parseFloat(localStorage.getItem(STORAGE_RATE_KEY) || '0.96');
-      let currentAudioPlayer = null;
-      let activeMode = null;
-      let ttsCancelled = false;
-
-      window.currentSelectedElement = null;
-
-      const EN_NUTRITION_NOTES = {
-        N:  { role: 'Promotes lush green leaves, protein synthesis, and vigorous shoot growth.', deficiency: 'Pale yellowing starts on older leaves first.' },
-        P:  { role: 'Supports strong root development, flowering, and energy transfer in plants.', deficiency: 'Stunted growth, dark or purplish older leaves, poor root system.' },
-        K:  { role: 'Regulates water balance, improves bean and fruit quality, and increases disease resistance.', deficiency: 'Leaf margin scorching and yellowing from leaf tips inward.' },
-        Ca: { role: 'Builds strong cell walls and supports healthy root tips and young shoots.', deficiency: 'Deformed young leaves and dieback of growing tips.' },
-        Mg: { role: 'Central atom of chlorophyll, essential for photosynthesis.', deficiency: 'Interveinal chlorosis on older leaves while veins stay green.' },
-        S:  { role: 'Key component of amino acids, proteins, and aroma compounds in coffee and pepper.', deficiency: 'Uniform light green or yellow young leaves.' },
-        B:  { role: 'Essential for pollen tube growth, flower retention, and fruit setting.', deficiency: 'Curled young shoots, flower drop, and misshapen fruit.' },
-        Fe: { role: 'Required for chlorophyll synthesis and redox reactions.', deficiency: 'Bright yellow or pale young leaves with distinct green veins.' },
-        Zn: { role: 'Supports auxin hormone production and internode elongation.', deficiency: 'Small narrow leaves and shortened shoot nodes.' },
-        Mn: { role: 'Activates photosynthesis enzymes and helps counter soil acidity stress.', deficiency: 'Speckled yellowing between veins on young or middle leaves.' },
-        Cu: { role: 'Involved in lignification, respiration, and reproductive development.', deficiency: 'Wilting young tips and twisted or bleached leaf margins.' },
-        Mo: { role: 'Helps nitrogen metabolism and nitrate conversion in plants.', deficiency: 'Pale leaves and cupped or whiptail-like leaf distortion.' },
-        Cl: { role: 'Supports osmoregulation and photosynthetic water splitting.', deficiency: 'Wilting and bronzing on leaves under severe deficiency.' },
-        C:  { role: 'Backbone of all organic compounds and plant biomass.', deficiency: 'Limited growth if photosynthesis and CO2 uptake are restricted.' },
-        H:  { role: 'Essential in water, carbohydrates, and cellular energy transport.', deficiency: 'Occurs alongside water stress or dehydration.' },
-        O:  { role: 'Vital for root respiration and cellular energy release.', deficiency: 'Root suffocation in waterlogged or compacted soil.' }
-      };
-
-      function setStatus(msg) {
-        const el = document.getElementById('narrationStatus');
-        if (!el) return;
-        el.style.display = msg ? 'block' : 'none';
-        el.textContent = msg || '';
-      }
-
-      function setCaption(msg) {
-        const el = document.getElementById('narrationCaption');
-        if (!el) return;
-        el.style.display = msg ? 'block' : 'none';
-        el.textContent = msg || '';
-      }
-
-      function syncSpeakButton(state) {
-        const btn = document.getElementById('btnSpeak');
-        if (!btn) return;
-        btn.classList.remove('speaking');
-        if (state === 'playing') {
-          btn.textContent = '⏸ Tạm dừng';
-          btn.classList.add('speaking');
-        } else if (state === 'paused') {
-          btn.textContent = '▶ Tiếp tục';
-          btn.classList.add('speaking');
-        } else {
-          btn.textContent = '🔊 Nghe thuyết minh';
-        }
-      }
-
-      window.setNarrationElement = function (elementObj) {
-        window.currentSelectedElement = elementObj || null;
-        window.stopNarration();
-        setCaption('');
-      };
-
-      window.updateVoiceRate = function (val) {
-        const num = parseFloat(val);
-        if (!Number.isNaN(num)) {
-          currentVoiceRate = num;
-          localStorage.setItem(STORAGE_RATE_KEY, String(num));
-        }
-      };
-
-      window.setVoiceLang = function (lang) {
-        if (!['vi', 'en'].includes(lang)) return;
-        currentVoiceLang = lang;
-        localStorage.setItem(STORAGE_LANG_KEY, lang);
-
-        document.querySelectorAll('.voice-panel .lang-btn').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.lang === lang);
-        });
-
-        window.stopNarration();
-
-        const autoCb = document.getElementById('autoSpeakOnSwitch');
-        if (autoCb && autoCb.checked && window.currentSelectedElement) {
-          window.toggleSpeakElement();
-        }
-      };
-
-      window.stopNarration = function () {
-        ttsCancelled = true;
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        if (currentAudioPlayer) {
-          currentAudioPlayer.pause();
-          currentAudioPlayer.currentTime = 0;
-          currentAudioPlayer = null;
-        }
-        activeMode = null;
-        syncSpeakButton('idle');
-        setStatus('');
-      };
-
-      function buildNarrationText(el, lang) {
-        if (!el) return '';
-        const sym = el.symbol || el.sym || '';
-        const z = el.z || '';
-        const name = el.name || sym;
-        const tnObj = el.tayNguyen || el.tn || null;
-
-        if (lang === 'en') {
-          const nut = EN_NUTRITION_NOTES[sym];
-          let msg = `Element ${name}, symbol ${sym}, atomic number ${z}. `;
-          if (nut) {
-            msg += `Agricultural role: ${nut.role} Deficiency sign: ${nut.deficiency}`;
-          } else if (tnObj) {
-            msg += `Essential plant nutrition element for Central Highlands crops.`;
-          }
-          return msg.trim();
-        }
-
-        let msg = `Nguyên tố ${name}, ký hiệu ${sym}, số hiệu nguyên tử ${z}. `;
-        if (tnObj) {
-          if (tnObj.crops) msg += `Dùng cho ${tnObj.crops}. `;
-          if (tnObj.role) msg += `Vai trò: ${tnObj.role} `;
-          if (tnObj.deficiency) msg += `Dấu hiệu thiếu hụt: ${tnObj.deficiency} `;
-          if (tnObj.tip) msg += `Lưu ý bón phân: ${tnObj.tip}`;
-        }
-        return msg.trim();
-      }
-
-      function splitTextChunks(text, maxLen = 160) {
-        const sentences = text.match(/[^.!?]+[.!?]*/g) || [text];
-        const result = [];
-        for (const s of sentences) {
-          const clean = s.trim();
-          if (!clean) continue;
-          if (clean.length <= maxLen) {
-            result.push(clean);
-          } else {
-            const parts = clean.split(/,\s*/);
-            let buf = '';
-            for (const p of parts) {
-              if ((buf + ', ' + p).length > maxLen && buf) {
-                result.push(buf);
-                buf = p;
-              } else {
-                buf = buf ? `${buf}, ${p}` : p;
-              }
-            }
-            if (buf) result.push(buf);
-          }
-        }
-        return result;
-      }
-
-      function pickBrowserVoice(langCode) {
-        if (!('speechSynthesis' in window)) return null;
-        const voices = window.speechSynthesis.getVoices() || [];
-        const prefix = langCode.split('-')[0].toLowerCase();
-        return (
-          voices.find(v => v.lang && v.lang.toLowerCase() === langCode.toLowerCase()) ||
-          voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix)) ||
-          null
-        );
-      }
-
-      function playOnlineTTS(text, tlCode) {
-        const chunks = splitTextChunks(text, 160);
-        let idx = 0;
-        activeMode = 'audio';
-        syncSpeakButton('playing');
-
-        function playNext() {
-          if (ttsCancelled || idx >= chunks.length) {
-            currentAudioPlayer = null;
-            activeMode = null;
-            syncSpeakButton('idle');
-            setStatus('');
-            return;
-          }
-          const part = chunks[idx++].trim();
-          if (!part) return playNext();
-
-          const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tlCode}&q=${encodeURIComponent(part)}`;
-          const audio = new Audio(url);
-          audio.playbackRate = currentVoiceRate;
-          currentAudioPlayer = audio;
-          audio.onended = playNext;
-          audio.onerror = playNext;
-          audio.play().catch(playNext);
-        }
-        playNext();
-      }
-
-      function speakText(text, langCode, captionText, statusLabel) {
-        setCaption(captionText || text);
-        if (statusLabel) setStatus(statusLabel);
-        ttsCancelled = false;
-
-        const matchedVoice = pickBrowserVoice(langCode);
-        const tlCode = langCode.toLowerCase().startsWith('vi') ? 'vi' : 'en';
-
-        if (!matchedVoice || !('speechSynthesis' in window)) {
-          playOnlineTTS(text, tlCode);
-          return;
-        }
-
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = langCode;
-        utter.rate = currentVoiceRate;
-        utter.voice = matchedVoice;
-
-        activeMode = 'speech';
-        syncSpeakButton('playing');
-
-        utter.onend = () => {
-          activeMode = null;
-          syncSpeakButton('idle');
-          setStatus('');
-        };
-
-        utter.onerror = (e) => {
-          if (e.error === 'interrupted' || e.error === 'canceled') return;
-          activeMode = null;
-          playOnlineTTS(text, tlCode);
-        };
-
-        window.speechSynthesis.speak(utter);
-      }
-
-      window.toggleSpeakElement = function () {
-        if (activeMode === 'speech' && 'speechSynthesis' in window) {
-          if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-            window.speechSynthesis.pause();
-            syncSpeakButton('paused');
-            setStatus('Đã tạm dừng thuyết minh.');
-            return;
-          }
-          if (window.speechSynthesis.paused) {
-            window.speechSynthesis.resume();
-            syncSpeakButton('playing');
-            setStatus('Đang tiếp tục thuyết minh...');
-            return;
-          }
-        }
-
-        if (activeMode === 'audio' && currentAudioPlayer) {
-          if (!currentAudioPlayer.paused) {
-            currentAudioPlayer.pause();
-            syncSpeakButton('paused');
-            setStatus('Đã tạm dừng thuyết minh.');
-            return;
-          }
-          currentAudioPlayer.play();
-          syncSpeakButton('playing');
-          setStatus('Đang tiếp tục thuyết minh...');
-          return;
-        }
-
-        const el = window.currentSelectedElement;
-        if (!el) {
-          setCaption('Hãy bấm chọn một nguyên tố trên bảng tuần hoàn trước khi nghe thuyết minh.');
-          setStatus('Chưa chọn nguyên tố.');
-          return;
-        }
-
-        if (currentVoiceLang === 'en') {
-          const enText = buildNarrationText(el, 'en');
-          speakText(enText, 'en-US', `🇬🇧 [English] ${enText}`, 'Đang đọc thuyết minh tiếng Anh.');
-          return;
-        }
-
-        const viText = buildNarrationText(el, 'vi');
-        speakText(viText, 'vi-VN', `🇻🇳 [Tiếng Việt] ${viText}`, 'Đang đọc thuyết minh tiếng Việt.');
-      };
-
-      document.addEventListener('DOMContentLoaded', () => {
-        const rateSel = document.getElementById('voiceRate');
-        if (rateSel) {
-          const savedRateStr = String(currentVoiceRate);
-          if (Array.from(rateSel.options).some(o => o.value === savedRateStr)) {
-            rateSel.value = savedRateStr;
-          }
-        }
-        document.querySelectorAll('.voice-panel .lang-btn').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.lang === currentVoiceLang);
-        });
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.getVoices();
-          window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-        }
-      });
-    })();
 
     initARSelect();
     renderTable();
